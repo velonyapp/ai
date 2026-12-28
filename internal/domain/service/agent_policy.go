@@ -33,3 +33,4 @@ func (p *AgentPolicy) CanDelete(actorID vo.UserID, agent *entity.Agent) error {
 
 	return ErrCannotDeleteAgent
 }
+

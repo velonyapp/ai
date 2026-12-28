@@ -22,4 +22,6 @@ var (
 	ErrInvalidAgentInternalSystemPrompt = errors.New("invalid agent internal system prompt")
 	ErrInvalidAgentExternalSystemPrompt = errors.New("invalid agent external system prompt")
 	ErrInvalidAgentPromptVisibility     = errors.New("invalid agent prompt visibility")
+	ErrCannotRemoveOwnedModel           = errors.New("cannot remove owned model")
+	ErrCannotRemoveOwnedAgent           = errors.New("cannot remove owned agent")
 )

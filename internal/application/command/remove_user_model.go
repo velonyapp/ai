@@ -8,7 +8,6 @@ import (
 	"github.com/velonyapp/ai/internal/application/common"
 	"github.com/velonyapp/ai/internal/application/port"
 	"github.com/velonyapp/ai/internal/domain/repo"
-	"github.com/velonyapp/ai/internal/domain/service"
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
@@ -29,20 +28,20 @@ func (RemoveUserModel) resultType() RemoveUserModelResult {
 type RemoveUserModelHandler Handler[RemoveUserModel, RemoveUserModelResult]
 
 type removeUserModelHandler struct {
-	userModelRepo   repo.UserModel
-	userModelPolicy *service.UserModelPolicy
-	unitOfWork      port.UnitOfWork
+	modelRepo     repo.Model
+	userModelRepo repo.UserModel
+	unitOfWork    port.UnitOfWork
 }
 
 func NewRemoveUserModelHandler(
+	modelRepo repo.Model,
 	userModelRepo repo.UserModel,
-	userModelPolicy *service.UserModelPolicy,
 	unitOfWork port.UnitOfWork,
 ) RemoveUserModelHandler {
 	return &removeUserModelHandler{
-		userModelRepo:   userModelRepo,
-		userModelPolicy: userModelPolicy,
-		unitOfWork:      unitOfWork,
+		modelRepo:     modelRepo,
+		userModelRepo: userModelRepo,
+		unitOfWork:    unitOfWork,
 	}
 }
 
@@ -55,12 +54,8 @@ func (h *removeUserModelHandler) Handle(
 	actorID := vo.NewUserID(cmd.ActorID)
 	targetUserID := vo.NewUserID(cmd.UserID)
 
-	if err := h.userModelPolicy.CanRemove(actorID, targetUserID); err != nil {
-		if errors.Is(err, service.ErrCannotRemoveUserModel) {
-			return RemoveUserModelResult{}, common.ErrForbidden
-		}
-
-		return RemoveUserModelResult{}, err
+	if !actorID.Equal(targetUserID) {
+		return RemoveUserModelResult{}, common.ErrForbidden
 	}
 
 	userModelID, _ := vo.NewUserModelID(cmd.UserModelID)
@@ -71,6 +66,14 @@ func (h *removeUserModelHandler) Handle(
 	}
 	if userModel == nil || !userModel.UserID().Equal(targetUserID) {
 		return RemoveUserModelResult{}, nil
+	}
+
+	model, err := h.modelRepo.FindByID(ctx, userModel.ModelID())
+	if err != nil {
+		return RemoveUserModelResult{}, err
+	}
+	if model != nil && model.UserID().Equal(userModel.UserID()) {
+		return RemoveUserModelResult{}, common.ErrCannotRemoveOwnedModel
 	}
 
 	if err := userModel.Remove(now); err != nil {

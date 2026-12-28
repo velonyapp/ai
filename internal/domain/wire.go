@@ -9,6 +9,5 @@ import (
 var ProviderSet = wire.NewSet(
 	service.NewModelPolicy,
 	service.NewAgentPolicy,
-	service.NewUserModelPolicy,
-	service.NewUserAgentPolicy,
 )
+

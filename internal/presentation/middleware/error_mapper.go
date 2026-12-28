@@ -156,6 +156,14 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						applicationcommon.ErrInvalidAgentPromptVisibility.Error(),
 					)
+				case errors.Is(err, applicationcommon.ErrCannotRemoveOwnedModel):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrCannotRemoveOwnedModel.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrCannotRemoveOwnedAgent):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrCannotRemoveOwnedAgent.Error(),
+					)
 
 				default:
 					return reply, kerrors.InternalServer("",

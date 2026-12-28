@@ -33,3 +33,4 @@ func (p *ModelPolicy) CanDelete(actorID vo.UserID, model *entity.Model) error {
 
 	return ErrCannotDeleteModel
 }
+

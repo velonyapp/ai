@@ -9,7 +9,6 @@ import (
 	"github.com/velonyapp/ai/internal/application/port"
 	"github.com/velonyapp/ai/internal/domain/entity"
 	"github.com/velonyapp/ai/internal/domain/repo"
-	"github.com/velonyapp/ai/internal/domain/service"
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
@@ -31,26 +30,23 @@ func (AddUserModel) resultType() AddUserModelResult {
 type AddUserModelHandler Handler[AddUserModel, AddUserModelResult]
 
 type addUserModelHandler struct {
-	userRepo        repo.User
-	modelRepo       repo.Model
-	userModelRepo   repo.UserModel
-	userModelPolicy *service.UserModelPolicy
-	unitOfWork      port.UnitOfWork
+	userRepo      repo.User
+	modelRepo     repo.Model
+	userModelRepo repo.UserModel
+	unitOfWork    port.UnitOfWork
 }
 
 func NewAddUserModelHandler(
 	userRepo repo.User,
 	modelRepo repo.Model,
 	userModelRepo repo.UserModel,
-	userModelPolicy *service.UserModelPolicy,
 	unitOfWork port.UnitOfWork,
 ) AddUserModelHandler {
 	return &addUserModelHandler{
-		userRepo:        userRepo,
-		modelRepo:       modelRepo,
-		userModelRepo:   userModelRepo,
-		userModelPolicy: userModelPolicy,
-		unitOfWork:      unitOfWork,
+		userRepo:      userRepo,
+		modelRepo:     modelRepo,
+		userModelRepo: userModelRepo,
+		unitOfWork:    unitOfWork,
 	}
 }
 
@@ -63,12 +59,8 @@ func (h *addUserModelHandler) Handle(
 	actorID := vo.NewUserID(cmd.ActorID)
 	targetUserID := vo.NewUserID(cmd.UserID)
 
-	if err := h.userModelPolicy.CanAdd(actorID, targetUserID); err != nil {
-		if errors.Is(err, service.ErrCannotAddUserModel) {
-			return AddUserModelResult{}, common.ErrForbidden
-		}
-
-		return AddUserModelResult{}, err
+	if !actorID.Equal(targetUserID) {
+		return AddUserModelResult{}, common.ErrForbidden
 	}
 
 	user, err := h.userRepo.FindByID(ctx, targetUserID)
