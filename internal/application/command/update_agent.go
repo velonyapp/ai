@@ -35,20 +35,23 @@ func (UpdateAgent) resultType() UpdateAgentResult {
 type UpdateAgentHandler Handler[UpdateAgent, UpdateAgentResult]
 
 type updateAgentHandler struct {
-	agentRepo   repo.Agent
-	agentPolicy *service.AgentPolicy
-	unitOfWork  port.UnitOfWork
+	userRepo   repo.User
+	agentRepo  repo.Agent
+	userPolicy *service.UserPolicy
+	unitOfWork port.UnitOfWork
 }
 
 func NewUpdateAgentHandler(
+	userRepo repo.User,
 	agentRepo repo.Agent,
-	agentPolicy *service.AgentPolicy,
+	userPolicy *service.UserPolicy,
 	unitOfWork port.UnitOfWork,
 ) UpdateAgentHandler {
 	return &updateAgentHandler{
-		agentRepo:   agentRepo,
-		agentPolicy: agentPolicy,
-		unitOfWork:  unitOfWork,
+		userRepo:   userRepo,
+		agentRepo:  agentRepo,
+		userPolicy: userPolicy,
+		unitOfWork: unitOfWork,
 	}
 }
 
@@ -60,6 +63,14 @@ func (h *updateAgentHandler) Handle(
 
 	actorID := vo.NewUserID(cmd.ActorID)
 
+	actor, err := h.userRepo.FindByID(ctx, actorID)
+	if err != nil {
+		return UpdateAgentResult{}, err
+	}
+	if actor == nil {
+		return UpdateAgentResult{}, common.ErrUserNotFound
+	}
+
 	agentID, _ := vo.NewAgentID(cmd.AgentID)
 
 	agent, err := h.agentRepo.FindByID(ctx, agentID)
@@ -70,7 +81,7 @@ func (h *updateAgentHandler) Handle(
 		return UpdateAgentResult{}, common.ErrAgentNotFound
 	}
 
-	if err := h.agentPolicy.CanUpdate(actorID, agent); err != nil {
+	if err := h.userPolicy.CanUpdateAgent(actor, agent); err != nil {
 		if errors.Is(err, service.ErrCannotUpdateAgent) {
 			return UpdateAgentResult{}, common.ErrForbidden
 		}

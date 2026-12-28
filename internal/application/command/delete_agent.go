@@ -28,20 +28,23 @@ func (DeleteAgent) resultType() DeleteAgentResult {
 type DeleteAgentHandler Handler[DeleteAgent, DeleteAgentResult]
 
 type deleteAgentHandler struct {
-	agentRepo   repo.Agent
-	agentPolicy *service.AgentPolicy
-	unitOfWork  port.UnitOfWork
+	userRepo   repo.User
+	agentRepo  repo.Agent
+	userPolicy *service.UserPolicy
+	unitOfWork port.UnitOfWork
 }
 
 func NewDeleteAgentHandler(
+	userRepo repo.User,
 	agentRepo repo.Agent,
-	agentPolicy *service.AgentPolicy,
+	userPolicy *service.UserPolicy,
 	unitOfWork port.UnitOfWork,
 ) DeleteAgentHandler {
 	return &deleteAgentHandler{
-		agentRepo:   agentRepo,
-		agentPolicy: agentPolicy,
-		unitOfWork:  unitOfWork,
+		userRepo:   userRepo,
+		agentRepo:  agentRepo,
+		userPolicy: userPolicy,
+		unitOfWork: unitOfWork,
 	}
 }
 
@@ -53,6 +56,14 @@ func (h *deleteAgentHandler) Handle(
 
 	actorID := vo.NewUserID(cmd.ActorID)
 
+	actor, err := h.userRepo.FindByID(ctx, actorID)
+	if err != nil {
+		return DeleteAgentResult{}, err
+	}
+	if actor == nil {
+		return DeleteAgentResult{}, common.ErrUserNotFound
+	}
+
 	agentID, _ := vo.NewAgentID(cmd.AgentID)
 
 	agent, err := h.agentRepo.FindByID(ctx, agentID)
@@ -63,7 +74,7 @@ func (h *deleteAgentHandler) Handle(
 		return DeleteAgentResult{}, nil
 	}
 
-	if err := h.agentPolicy.CanDelete(actorID, agent); err != nil {
+	if err := h.userPolicy.CanDeleteAgent(actor, agent); err != nil {
 		if errors.Is(err, service.ErrCannotDeleteAgent) {
 			return DeleteAgentResult{}, common.ErrForbidden
 		}

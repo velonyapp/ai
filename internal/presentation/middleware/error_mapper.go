@@ -78,6 +78,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.Unauthorized("",
 						presentationservice.ErrUnauthenticated.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrForbidden):
+					return reply, kerrors.Forbidden("",
+						presentationservice.ErrForbidden.Error(),
+					)
 
 				// Application Common
 				case errors.Is(err, applicationcommon.ErrVersionConflict):

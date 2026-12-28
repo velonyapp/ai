@@ -9,6 +9,7 @@ import (
 	"github.com/velonyapp/ai/internal/application/port"
 	"github.com/velonyapp/ai/internal/domain/entity"
 	"github.com/velonyapp/ai/internal/domain/repo"
+	"github.com/velonyapp/ai/internal/domain/service"
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
@@ -37,6 +38,7 @@ type createModelHandler struct {
 	modelRepo     repo.Model
 	userRepo      repo.User
 	userModelRepo repo.UserModel
+	userPolicy    *service.UserPolicy
 	apiKeyCipher  port.APIKeyCipher
 	unitOfWork    port.UnitOfWork
 }
@@ -45,6 +47,7 @@ func NewCreateModelHandler(
 	modelRepo repo.Model,
 	userRepo repo.User,
 	userModelRepo repo.UserModel,
+	userPolicy *service.UserPolicy,
 	apiKeyCipher port.APIKeyCipher,
 	unitOfWork port.UnitOfWork,
 ) CreateModelHandler {
@@ -52,6 +55,7 @@ func NewCreateModelHandler(
 		modelRepo:     modelRepo,
 		userRepo:      userRepo,
 		userModelRepo: userModelRepo,
+		userPolicy:    userPolicy,
 		apiKeyCipher:  apiKeyCipher,
 		unitOfWork:    unitOfWork,
 	}
@@ -71,6 +75,10 @@ func (h *createModelHandler) Handle(
 	}
 	if actor == nil {
 		return CreateModelResult{}, common.ErrUserNotFound
+	}
+
+	if err := h.userPolicy.CanCreateModel(actor); err != nil {
+		return CreateModelResult{}, err
 	}
 
 	displayName, err := vo.NewModelDisplayName(cmd.DisplayName)

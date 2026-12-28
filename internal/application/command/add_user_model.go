@@ -9,13 +9,13 @@ import (
 	"github.com/velonyapp/ai/internal/application/port"
 	"github.com/velonyapp/ai/internal/domain/entity"
 	"github.com/velonyapp/ai/internal/domain/repo"
+	"github.com/velonyapp/ai/internal/domain/service"
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
 type AddUserModel struct {
 	ActorID string
 
-	UserID  string
 	ModelID string
 }
 
@@ -33,6 +33,7 @@ type addUserModelHandler struct {
 	userRepo      repo.User
 	modelRepo     repo.Model
 	userModelRepo repo.UserModel
+	userPolicy    *service.UserPolicy
 	unitOfWork    port.UnitOfWork
 }
 
@@ -40,12 +41,14 @@ func NewAddUserModelHandler(
 	userRepo repo.User,
 	modelRepo repo.Model,
 	userModelRepo repo.UserModel,
+	userPolicy *service.UserPolicy,
 	unitOfWork port.UnitOfWork,
 ) AddUserModelHandler {
 	return &addUserModelHandler{
 		userRepo:      userRepo,
 		modelRepo:     modelRepo,
 		userModelRepo: userModelRepo,
+		userPolicy:    userPolicy,
 		unitOfWork:    unitOfWork,
 	}
 }
@@ -57,17 +60,12 @@ func (h *addUserModelHandler) Handle(
 	now := time.Now().UTC()
 
 	actorID := vo.NewUserID(cmd.ActorID)
-	targetUserID := vo.NewUserID(cmd.UserID)
 
-	if !actorID.Equal(targetUserID) {
-		return AddUserModelResult{}, common.ErrForbidden
-	}
-
-	user, err := h.userRepo.FindByID(ctx, targetUserID)
+	actor, err := h.userRepo.FindByID(ctx, actorID)
 	if err != nil {
 		return AddUserModelResult{}, err
 	}
-	if user == nil {
+	if actor == nil {
 		return AddUserModelResult{}, common.ErrUserNotFound
 	}
 
@@ -81,7 +79,11 @@ func (h *addUserModelHandler) Handle(
 		return AddUserModelResult{}, common.ErrModelNotFound
 	}
 
-	existing, err := h.userModelRepo.FindByUserIDAndModelID(ctx, user.ID(), model.ID())
+	if err := h.userPolicy.CanAddModel(actor, model); err != nil {
+		return AddUserModelResult{}, err
+	}
+
+	existing, err := h.userModelRepo.FindByUserIDAndModelID(ctx, actor.ID(), model.ID())
 	if err != nil {
 		return AddUserModelResult{}, err
 	}
@@ -98,7 +100,7 @@ func (h *addUserModelHandler) Handle(
 	}
 
 	userModel := entity.NewUserModel(
-		user.ID(),
+		actor.ID(),
 		model.ID(),
 		now,
 	)
@@ -115,7 +117,7 @@ func (h *addUserModelHandler) Handle(
 		return nil
 	}); err != nil {
 		if errors.Is(err, repo.ErrUserModelAlreadyExists) {
-			existing, findErr := h.userModelRepo.FindByUserIDAndModelID(ctx, user.ID(), model.ID())
+			existing, findErr := h.userModelRepo.FindByUserIDAndModelID(ctx, actor.ID(), model.ID())
 			if findErr != nil {
 				return AddUserModelResult{}, findErr
 			}

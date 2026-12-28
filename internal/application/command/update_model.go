@@ -36,21 +36,24 @@ func (UpdateModel) resultType() UpdateModelResult {
 type UpdateModelHandler Handler[UpdateModel, UpdateModelResult]
 
 type updateModelHandler struct {
+	userRepo     repo.User
 	modelRepo    repo.Model
-	modelPolicy  *service.ModelPolicy
+	userPolicy   *service.UserPolicy
 	apiKeyCipher port.APIKeyCipher
 	unitOfWork   port.UnitOfWork
 }
 
 func NewUpdateModelHandler(
+	userRepo repo.User,
 	modelRepo repo.Model,
-	modelPolicy *service.ModelPolicy,
+	userPolicy *service.UserPolicy,
 	apiKeyCipher port.APIKeyCipher,
 	unitOfWork port.UnitOfWork,
 ) UpdateModelHandler {
 	return &updateModelHandler{
+		userRepo:     userRepo,
 		modelRepo:    modelRepo,
-		modelPolicy:  modelPolicy,
+		userPolicy:   userPolicy,
 		apiKeyCipher: apiKeyCipher,
 		unitOfWork:   unitOfWork,
 	}
@@ -64,6 +67,14 @@ func (h *updateModelHandler) Handle(
 
 	actorID := vo.NewUserID(cmd.ActorID)
 
+	actor, err := h.userRepo.FindByID(ctx, actorID)
+	if err != nil {
+		return UpdateModelResult{}, err
+	}
+	if actor == nil {
+		return UpdateModelResult{}, common.ErrUserNotFound
+	}
+
 	modelID, _ := vo.NewModelID(cmd.ModelID)
 
 	model, err := h.modelRepo.FindByID(ctx, modelID)
@@ -74,7 +85,7 @@ func (h *updateModelHandler) Handle(
 		return UpdateModelResult{}, common.ErrModelNotFound
 	}
 
-	if err := h.modelPolicy.CanUpdate(actorID, model); err != nil {
+	if err := h.userPolicy.CanUpdateModel(actor, model); err != nil {
 		if errors.Is(err, service.ErrCannotUpdateModel) {
 			return UpdateModelResult{}, common.ErrForbidden
 		}

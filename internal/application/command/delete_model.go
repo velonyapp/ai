@@ -28,20 +28,23 @@ func (DeleteModel) resultType() DeleteModelResult {
 type DeleteModelHandler Handler[DeleteModel, DeleteModelResult]
 
 type deleteModelHandler struct {
-	modelRepo   repo.Model
-	modelPolicy *service.ModelPolicy
-	unitOfWork  port.UnitOfWork
+	userRepo   repo.User
+	modelRepo  repo.Model
+	userPolicy *service.UserPolicy
+	unitOfWork port.UnitOfWork
 }
 
 func NewDeleteModelHandler(
+	userRepo repo.User,
 	modelRepo repo.Model,
-	modelPolicy *service.ModelPolicy,
+	userPolicy *service.UserPolicy,
 	unitOfWork port.UnitOfWork,
 ) DeleteModelHandler {
 	return &deleteModelHandler{
-		modelRepo:   modelRepo,
-		modelPolicy: modelPolicy,
-		unitOfWork:  unitOfWork,
+		userRepo:   userRepo,
+		modelRepo:  modelRepo,
+		userPolicy: userPolicy,
+		unitOfWork: unitOfWork,
 	}
 }
 
@@ -53,6 +56,14 @@ func (h *deleteModelHandler) Handle(
 
 	actorID := vo.NewUserID(cmd.ActorID)
 
+	actor, err := h.userRepo.FindByID(ctx, actorID)
+	if err != nil {
+		return DeleteModelResult{}, err
+	}
+	if actor == nil {
+		return DeleteModelResult{}, common.ErrUserNotFound
+	}
+
 	modelID, _ := vo.NewModelID(cmd.ModelID)
 
 	model, err := h.modelRepo.FindByID(ctx, modelID)
@@ -63,7 +74,7 @@ func (h *deleteModelHandler) Handle(
 		return DeleteModelResult{}, nil
 	}
 
-	if err := h.modelPolicy.CanDelete(actorID, model); err != nil {
+	if err := h.userPolicy.CanDeleteModel(actor, model); err != nil {
 		if errors.Is(err, service.ErrCannotDeleteModel) {
 			return DeleteModelResult{}, common.ErrForbidden
 		}

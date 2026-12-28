@@ -9,6 +9,7 @@ import (
 	"github.com/velonyapp/ai/internal/application/port"
 	"github.com/velonyapp/ai/internal/domain/entity"
 	"github.com/velonyapp/ai/internal/domain/repo"
+	"github.com/velonyapp/ai/internal/domain/service"
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
@@ -37,6 +38,7 @@ type createAgentHandler struct {
 	agentRepo     repo.Agent
 	userRepo      repo.User
 	userAgentRepo repo.UserAgent
+	userPolicy    *service.UserPolicy
 	unitOfWork    port.UnitOfWork
 }
 
@@ -44,12 +46,14 @@ func NewCreateAgentHandler(
 	agentRepo repo.Agent,
 	userRepo repo.User,
 	userAgentRepo repo.UserAgent,
+	userPolicy *service.UserPolicy,
 	unitOfWork port.UnitOfWork,
 ) CreateAgentHandler {
 	return &createAgentHandler{
 		agentRepo:     agentRepo,
 		userRepo:      userRepo,
 		userAgentRepo: userAgentRepo,
+		userPolicy:    userPolicy,
 		unitOfWork:    unitOfWork,
 	}
 }
@@ -68,6 +72,10 @@ func (h *createAgentHandler) Handle(
 	}
 	if actor == nil {
 		return CreateAgentResult{}, common.ErrUserNotFound
+	}
+
+	if err := h.userPolicy.CanCreateAgent(actor); err != nil {
+		return CreateAgentResult{}, err
 	}
 
 	alias, err := vo.NewAgentAlias(cmd.Alias)

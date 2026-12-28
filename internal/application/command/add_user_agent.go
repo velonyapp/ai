@@ -9,13 +9,13 @@ import (
 	"github.com/velonyapp/ai/internal/application/port"
 	"github.com/velonyapp/ai/internal/domain/entity"
 	"github.com/velonyapp/ai/internal/domain/repo"
+	"github.com/velonyapp/ai/internal/domain/service"
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
 type AddUserAgent struct {
 	ActorID string
 
-	UserID  string
 	AgentID string
 }
 
@@ -33,6 +33,7 @@ type addUserAgentHandler struct {
 	userRepo      repo.User
 	agentRepo     repo.Agent
 	userAgentRepo repo.UserAgent
+	userPolicy    *service.UserPolicy
 	unitOfWork    port.UnitOfWork
 }
 
@@ -40,12 +41,14 @@ func NewAddUserAgentHandler(
 	userRepo repo.User,
 	agentRepo repo.Agent,
 	userAgentRepo repo.UserAgent,
+	userPolicy *service.UserPolicy,
 	unitOfWork port.UnitOfWork,
 ) AddUserAgentHandler {
 	return &addUserAgentHandler{
 		userRepo:      userRepo,
 		agentRepo:     agentRepo,
 		userAgentRepo: userAgentRepo,
+		userPolicy:    userPolicy,
 		unitOfWork:    unitOfWork,
 	}
 }
@@ -57,17 +60,12 @@ func (h *addUserAgentHandler) Handle(
 	now := time.Now().UTC()
 
 	actorID := vo.NewUserID(cmd.ActorID)
-	targetUserID := vo.NewUserID(cmd.UserID)
 
-	if !actorID.Equal(targetUserID) {
-		return AddUserAgentResult{}, common.ErrForbidden
-	}
-
-	user, err := h.userRepo.FindByID(ctx, targetUserID)
+	actor, err := h.userRepo.FindByID(ctx, actorID)
 	if err != nil {
 		return AddUserAgentResult{}, err
 	}
-	if user == nil {
+	if actor == nil {
 		return AddUserAgentResult{}, common.ErrUserNotFound
 	}
 
@@ -81,7 +79,11 @@ func (h *addUserAgentHandler) Handle(
 		return AddUserAgentResult{}, common.ErrAgentNotFound
 	}
 
-	existing, err := h.userAgentRepo.FindByUserIDAndAgentID(ctx, user.ID(), agent.ID())
+	if err := h.userPolicy.CanAddAgent(actor, agent); err != nil {
+		return AddUserAgentResult{}, err
+	}
+
+	existing, err := h.userAgentRepo.FindByUserIDAndAgentID(ctx, actor.ID(), agent.ID())
 	if err != nil {
 		return AddUserAgentResult{}, err
 	}
@@ -98,7 +100,7 @@ func (h *addUserAgentHandler) Handle(
 	}
 
 	userAgent := entity.NewUserAgent(
-		user.ID(),
+		actor.ID(),
 		agent.ID(),
 		now,
 	)
@@ -115,7 +117,7 @@ func (h *addUserAgentHandler) Handle(
 		return nil
 	}); err != nil {
 		if errors.Is(err, repo.ErrUserAgentAlreadyExists) {
-			existing, findErr := h.userAgentRepo.FindByUserIDAndAgentID(ctx, user.ID(), agent.ID())
+			existing, findErr := h.userAgentRepo.FindByUserIDAndAgentID(ctx, actor.ID(), agent.ID())
 			if findErr != nil {
 				return AddUserAgentResult{}, findErr
 			}

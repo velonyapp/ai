@@ -33,6 +33,7 @@ var (
 	ErrInvalidUpdateMaskPath = errors.New("invalid update mask path")
 	ErrInvalidPageSize       = errors.New("invalid page size")
 	ErrUnauthenticated       = errors.New("unauthenticated")
+	ErrForbidden             = errors.New("unauthorized")
 )
 
 const (
@@ -793,6 +794,9 @@ func (s *API) CreateUserModel(ctx context.Context, req *v1.CreateUserModelReques
 	if isSelf(userID) {
 		userID = subject
 	}
+	if userID != subject {
+		return nil, ErrForbidden
+	}
 
 	modelID, err := parseModelName(req.UserModel.Model)
 	if err != nil {
@@ -801,7 +805,6 @@ func (s *API) CreateUserModel(ctx context.Context, req *v1.CreateUserModelReques
 
 	result, err := command.Send(ctx, s.commandBus, command.AddUserModel{
 		ActorID: subject,
-		UserID:  userID,
 		ModelID: modelID,
 	})
 	if err != nil {
@@ -824,10 +827,12 @@ func (s *API) DeleteUserModel(ctx context.Context, req *v1.DeleteUserModelReques
 	if isSelf(userID) {
 		userID = subject
 	}
+	if userID != subject {
+		return nil, ErrForbidden
+	}
 
 	if _, err := command.Send(ctx, s.commandBus, command.RemoveUserModel{
 		ActorID:     subject,
-		UserID:      userID,
 		UserModelID: userModelID,
 	}); err != nil {
 		return nil, err
@@ -1011,6 +1016,9 @@ func (s *API) CreateUserAgent(ctx context.Context, req *v1.CreateUserAgentReques
 	if isSelf(userID) {
 		userID = subject
 	}
+	if userID != subject {
+		return nil, ErrForbidden
+	}
 
 	agentID, err := parseAgentName(req.UserAgent.Agent)
 	if err != nil {
@@ -1019,7 +1027,6 @@ func (s *API) CreateUserAgent(ctx context.Context, req *v1.CreateUserAgentReques
 
 	result, err := command.Send(ctx, s.commandBus, command.AddUserAgent{
 		ActorID: subject,
-		UserID:  userID,
 		AgentID: agentID,
 	})
 	if err != nil {
@@ -1042,10 +1049,12 @@ func (s *API) DeleteUserAgent(ctx context.Context, req *v1.DeleteUserAgentReques
 	if isSelf(userID) {
 		userID = subject
 	}
+	if userID != subject {
+		return nil, ErrForbidden
+	}
 
 	if _, err := command.Send(ctx, s.commandBus, command.RemoveUserAgent{
 		ActorID:     subject,
-		UserID:      userID,
 		UserAgentID: userAgentID,
 	}); err != nil {
 		return nil, err
