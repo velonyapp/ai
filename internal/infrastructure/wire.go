@@ -21,7 +21,6 @@ var ProviderSet = wire.NewSet(
 	mysql.NewAgentQuery,
 	mysql.NewUserModelQuery,
 	mysql.NewUserAgentQuery,
-	mysql.NewUserQuery,
 	mysql.NewEventPublisher,
 	protobuf.NewEventEncoder,
 )

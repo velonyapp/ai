@@ -158,22 +158,37 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 	if pageToken == "" {
 		const query = `
 			SELECT
-				id,
-				user_id,
-				model_id,
-				create_time,
-				update_time
-			FROM user_models
-			WHERE user_id = ?
+				um.id,
+				um.user_id,
+				um.model_id,
+				um.create_time,
+				um.update_time
+			FROM users u
+			LEFT JOIN (
+				SELECT
+					id,
+					user_id,
+					model_id,
+					create_time,
+					update_time
+				FROM user_models
+				WHERE user_id = ?
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			) um
+				ON um.user_id = u.id
+			WHERE u.id = ?
 			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
+				um.create_time DESC,
+				um.id DESC
 		`
 
 		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
 			userID.String(),
 			int64(pageSize)+1,
+			userID.String(),
 		)
 	} else {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
@@ -191,18 +206,32 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 
 		const query = `
 			SELECT
-				id,
-				user_id,
-				model_id,
-				create_time,
-				update_time
-			FROM user_models
-			WHERE user_id = ?
-				AND (create_time, id) < (?, ?)
+				um.id,
+				um.user_id,
+				um.model_id,
+				um.create_time,
+				um.update_time
+			FROM users u
+			LEFT JOIN (
+				SELECT
+					id,
+					user_id,
+					model_id,
+					create_time,
+					update_time
+				FROM user_models
+				WHERE user_id = ?
+					AND (create_time, id) < (?, ?)
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			) um
+				ON um.user_id = u.id
+			WHERE u.id = ?
 			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
+				um.create_time DESC,
+				um.id DESC
 		`
 
 		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
@@ -210,6 +239,7 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 			cursor.Time,
 			cursor.ID,
 			int64(pageSize)+1,
+			userID.String(),
 		)
 	}
 	if err != nil {
@@ -224,7 +254,34 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 	defer rows.Close()
 
 	userModels := make([]common.UserModelResult, 0, pageSize)
+	userExists := false
 	for rows.Next() {
+		userExists = true
+
+		var (
+			id         sql.NullString
+			userIDRaw  sql.NullString
+			modelID    sql.NullString
+			createTime sql.NullTime
+			updateTime sql.NullTime
+		)
+		if err := rows.Scan(
+			&id,
+			&userIDRaw,
+			&modelID,
+			&createTime,
+			&updateTime,
+		); err != nil {
+			q.log.ErrorContext(ctx,
+				"failed to scan user model during list",
+				slog.Any("error", err),
+			)
+			return nil, "", err
+		}
+		if !id.Valid {
+			break
+		}
+
 		if len(userModels) == int(pageSize) {
 			nextCursor := userModelCursor{
 				UserID: userID.String(),
@@ -245,16 +302,13 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 			return userModels, base64.RawURLEncoding.EncodeToString(data), nil
 		}
 
-		userModel, err := scanQueryUserModel(rows)
-		if err != nil {
-			q.log.ErrorContext(ctx,
-				"failed to scan user model during list",
-				slog.Any("error", err),
-			)
-			return nil, "", err
-		}
-
-		userModels = append(userModels, userModel)
+		userModels = append(userModels, common.UserModelResult{
+			ID:         id.String,
+			UserID:     userIDRaw.String,
+			ModelID:    modelID.String,
+			CreateTime: createTime.Time,
+			UpdateTime: updateTime.Time,
+		})
 	}
 	if err := rows.Err(); err != nil {
 		q.log.ErrorContext(ctx,
@@ -262,6 +316,9 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 			slog.Any("error", err),
 		)
 		return nil, "", err
+	}
+	if !userExists {
+		return nil, "", common.ErrUserNotFound
 	}
 
 	return userModels, "", nil

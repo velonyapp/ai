@@ -26,16 +26,13 @@ func (ListUserModels) resultType() ListUserModelsResult {
 type ListUserModelsHandler Handler[ListUserModels, ListUserModelsResult]
 
 type listUserModelsHandler struct {
-	userQuery      User
 	userModelQuery UserModel
 }
 
 func NewListUserModelsHandler(
-	userQuery User,
 	userModelQuery UserModel,
 ) ListUserModelsHandler {
 	return &listUserModelsHandler{
-		userQuery:      userQuery,
 		userModelQuery: userModelQuery,
 	}
 }
@@ -45,14 +42,6 @@ func (h *listUserModelsHandler) Handle(
 	qry ListUserModels,
 ) (ListUserModelsResult, error) {
 	userID := vo.NewUserID(qry.UserID)
-
-	exists, err := h.userQuery.Exists(ctx, userID)
-	if err != nil {
-		return ListUserModelsResult{}, err
-	}
-	if !exists {
-		return ListUserModelsResult{}, common.ErrUserNotFound
-	}
 
 	userModels, nextPageToken, err := h.userModelQuery.List(
 		ctx,
