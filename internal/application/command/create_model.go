@@ -81,30 +81,30 @@ func (h *createModelHandler) Handle(
 		return CreateModelResult{}, err
 	}
 
-	displayName, err := vo.NewModelDisplayName(cmd.DisplayName)
+	displayName, err := vo.NewDisplayName(cmd.DisplayName)
 	if err != nil {
 		return CreateModelResult{}, common.ErrInvalidModelDisplayName
 	}
-	description, err := vo.NewModelDescription(cmd.Description)
+	description, err := vo.NewDescription(cmd.Description)
 	if err != nil {
 		return CreateModelResult{}, common.ErrInvalidModelDescription
 	}
-	provider, err := vo.NewModelProvider(cmd.Provider)
+	provider, err := vo.NewProvider(cmd.Provider)
 	if err != nil {
 		return CreateModelResult{}, common.ErrInvalidModelProvider
 	}
-	baseURL, err := vo.NewModelBaseURL(cmd.BaseURL)
+	baseURL, err := vo.NewBaseURL(cmd.BaseURL)
 	if err != nil {
 		return CreateModelResult{}, common.ErrInvalidModelBaseURL
 	}
-	baseModel, err := vo.NewModelBaseModel(cmd.BaseModel)
+	baseModel, err := vo.NewBaseModel(cmd.BaseModel)
 	if err != nil {
 		return CreateModelResult{}, common.ErrInvalidModelBaseModel
 	}
 
-	var encryptedAPIKey *vo.EncryptedModelAPIKey
+	var encryptedAPIKey *vo.EncryptedAPIKey
 	if cmd.APIKey != nil {
-		apiKey, err := vo.NewModelAPIKey(*cmd.APIKey)
+		apiKey, err := vo.NewAPIKey(*cmd.APIKey)
 		if err != nil {
 			return CreateModelResult{}, common.ErrInvalidModelAPIKey
 		}

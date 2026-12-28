@@ -17,10 +17,10 @@ func redactAgent(agent common.AgentResult, actorID string) common.AgentResult {
 		return agent
 	}
 
-	if agent.InternalSystemPromptVisibility != vo.AgentPromptVisibilityPublic.String() {
+	if agent.InternalSystemPromptVisibility != vo.PromptVisibilityPublic.String() {
 		agent.InternalSystemPrompt = nil
 	}
-	if agent.ExternalSystemPromptVisibility != vo.AgentPromptVisibilityPublic.String() {
+	if agent.ExternalSystemPromptVisibility != vo.PromptVisibilityPublic.String() {
 		agent.ExternalSystemPrompt = nil
 	}
 

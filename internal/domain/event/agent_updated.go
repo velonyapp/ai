@@ -11,20 +11,20 @@ var _ DomainEvent = (*AgentUpdated)(nil)
 type AgentUpdated struct {
 	BaseDomainEvent
 
-	alias                vo.AgentAlias
-	description          vo.AgentDescription
-	internalSystemPrompt vo.AgentInternalSystemPrompt
-	externalSystemPrompt vo.AgentExternalSystemPrompt
+	alias                vo.Alias
+	description          vo.Description
+	internalSystemPrompt vo.SystemPrompt
+	externalSystemPrompt vo.SystemPrompt
 	updateTime           time.Time
 	version              uint32
 }
 
 func NewAgentUpdated(
 	agentID vo.AgentID,
-	alias vo.AgentAlias,
-	description vo.AgentDescription,
-	internalSystemPrompt vo.AgentInternalSystemPrompt,
-	externalSystemPrompt vo.AgentExternalSystemPrompt,
+	alias vo.Alias,
+	description vo.Description,
+	internalSystemPrompt vo.SystemPrompt,
+	externalSystemPrompt vo.SystemPrompt,
 	updateTime time.Time,
 	version uint32,
 ) AgentUpdated {
@@ -40,19 +40,19 @@ func NewAgentUpdated(
 	}
 }
 
-func (e AgentUpdated) Alias() vo.AgentAlias {
+func (e AgentUpdated) Alias() vo.Alias {
 	return e.alias
 }
 
-func (e AgentUpdated) Description() vo.AgentDescription {
+func (e AgentUpdated) Description() vo.Description {
 	return e.description
 }
 
-func (e AgentUpdated) InternalSystemPrompt() vo.AgentInternalSystemPrompt {
+func (e AgentUpdated) InternalSystemPrompt() vo.SystemPrompt {
 	return e.internalSystemPrompt
 }
 
-func (e AgentUpdated) ExternalSystemPrompt() vo.AgentExternalSystemPrompt {
+func (e AgentUpdated) ExternalSystemPrompt() vo.SystemPrompt {
 	return e.externalSystemPrompt
 }
 

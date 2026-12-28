@@ -11,11 +11,11 @@ var _ DomainEvent = (*ModelUpdated)(nil)
 type ModelUpdated struct {
 	BaseDomainEvent
 
-	displayName vo.ModelDisplayName
-	description vo.ModelDescription
-	provider    vo.ModelProvider
-	baseURL     vo.ModelBaseURL
-	baseModel   vo.ModelBaseModel
+	displayName vo.DisplayName
+	description vo.Description
+	provider    vo.Provider
+	baseURL     vo.BaseURL
+	baseModel   vo.BaseModel
 	apiKeySet   bool
 	updateTime  time.Time
 	version     uint32
@@ -23,11 +23,11 @@ type ModelUpdated struct {
 
 func NewModelUpdated(
 	modelID vo.ModelID,
-	displayName vo.ModelDisplayName,
-	description vo.ModelDescription,
-	provider vo.ModelProvider,
-	baseURL vo.ModelBaseURL,
-	baseModel vo.ModelBaseModel,
+	displayName vo.DisplayName,
+	description vo.Description,
+	provider vo.Provider,
+	baseURL vo.BaseURL,
+	baseModel vo.BaseModel,
 	apiKeySet bool,
 	updateTime time.Time,
 	version uint32,
@@ -46,23 +46,23 @@ func NewModelUpdated(
 	}
 }
 
-func (e ModelUpdated) DisplayName() vo.ModelDisplayName {
+func (e ModelUpdated) DisplayName() vo.DisplayName {
 	return e.displayName
 }
 
-func (e ModelUpdated) Description() vo.ModelDescription {
+func (e ModelUpdated) Description() vo.Description {
 	return e.description
 }
 
-func (e ModelUpdated) Provider() vo.ModelProvider {
+func (e ModelUpdated) Provider() vo.Provider {
 	return e.provider
 }
 
-func (e ModelUpdated) BaseURL() vo.ModelBaseURL {
+func (e ModelUpdated) BaseURL() vo.BaseURL {
 	return e.baseURL
 }
 
-func (e ModelUpdated) BaseModel() vo.ModelBaseModel {
+func (e ModelUpdated) BaseModel() vo.BaseModel {
 	return e.baseModel
 }
 

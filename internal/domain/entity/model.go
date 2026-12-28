@@ -15,12 +15,12 @@ var (
 type Model struct {
 	id          vo.ModelID
 	userID      vo.UserID
-	displayName vo.ModelDisplayName
-	description vo.ModelDescription
-	provider    vo.ModelProvider
-	baseURL     vo.ModelBaseURL
-	baseModel   vo.ModelBaseModel
-	apiKey      *vo.EncryptedModelAPIKey
+	displayName vo.DisplayName
+	description vo.Description
+	provider    vo.Provider
+	baseURL     vo.BaseURL
+	baseModel   vo.BaseModel
+	apiKey      *vo.EncryptedAPIKey
 	createTime  time.Time
 	updateTime  time.Time
 	deleteTime  *time.Time
@@ -34,12 +34,12 @@ type Model struct {
 
 func NewModel(
 	userID vo.UserID,
-	displayName vo.ModelDisplayName,
-	description vo.ModelDescription,
-	provider vo.ModelProvider,
-	baseURL vo.ModelBaseURL,
-	baseModel vo.ModelBaseModel,
-	apiKey *vo.EncryptedModelAPIKey,
+	displayName vo.DisplayName,
+	description vo.Description,
+	provider vo.Provider,
+	baseURL vo.BaseURL,
+	baseModel vo.BaseModel,
+	apiKey *vo.EncryptedAPIKey,
 	now time.Time,
 ) *Model {
 	m := &Model{
@@ -83,12 +83,12 @@ func NewModel(
 func ReconstituteModel(
 	id vo.ModelID,
 	userID vo.UserID,
-	displayName vo.ModelDisplayName,
-	description vo.ModelDescription,
-	provider vo.ModelProvider,
-	baseURL vo.ModelBaseURL,
-	baseModel vo.ModelBaseModel,
-	apiKey *vo.EncryptedModelAPIKey,
+	displayName vo.DisplayName,
+	description vo.Description,
+	provider vo.Provider,
+	baseURL vo.BaseURL,
+	baseModel vo.BaseModel,
+	apiKey *vo.EncryptedAPIKey,
 	createTime time.Time,
 	updateTime time.Time,
 	deleteTime *time.Time,
@@ -126,27 +126,27 @@ func (m *Model) UserID() vo.UserID {
 	return m.userID
 }
 
-func (m *Model) DisplayName() vo.ModelDisplayName {
+func (m *Model) DisplayName() vo.DisplayName {
 	return m.displayName
 }
 
-func (m *Model) Description() vo.ModelDescription {
+func (m *Model) Description() vo.Description {
 	return m.description
 }
 
-func (m *Model) Provider() vo.ModelProvider {
+func (m *Model) Provider() vo.Provider {
 	return m.provider
 }
 
-func (m *Model) BaseURL() vo.ModelBaseURL {
+func (m *Model) BaseURL() vo.BaseURL {
 	return m.baseURL
 }
 
-func (m *Model) BaseModel() vo.ModelBaseModel {
+func (m *Model) BaseModel() vo.BaseModel {
 	return m.baseModel
 }
 
-func (m *Model) APIKey() *vo.EncryptedModelAPIKey {
+func (m *Model) APIKey() *vo.EncryptedAPIKey {
 	if m.apiKey == nil {
 		return nil
 	}
@@ -180,7 +180,7 @@ func (m *Model) IsDeleted() bool {
 	return m.deleteTime != nil
 }
 
-func (m *Model) ChangeDisplayName(newDisplayName vo.ModelDisplayName, now time.Time) error {
+func (m *Model) ChangeDisplayName(newDisplayName vo.DisplayName, now time.Time) error {
 	if m.IsDeleted() {
 		return ErrModelDeleted
 	}
@@ -198,7 +198,7 @@ func (m *Model) ChangeDisplayName(newDisplayName vo.ModelDisplayName, now time.T
 	return nil
 }
 
-func (m *Model) ChangeDescription(newDescription vo.ModelDescription, now time.Time) error {
+func (m *Model) ChangeDescription(newDescription vo.Description, now time.Time) error {
 	if m.IsDeleted() {
 		return ErrModelDeleted
 	}
@@ -216,7 +216,7 @@ func (m *Model) ChangeDescription(newDescription vo.ModelDescription, now time.T
 	return nil
 }
 
-func (m *Model) ChangeProvider(newProvider vo.ModelProvider, now time.Time) error {
+func (m *Model) ChangeProvider(newProvider vo.Provider, now time.Time) error {
 	if m.IsDeleted() {
 		return ErrModelDeleted
 	}
@@ -234,7 +234,7 @@ func (m *Model) ChangeProvider(newProvider vo.ModelProvider, now time.Time) erro
 	return nil
 }
 
-func (m *Model) ChangeBaseURL(newBaseURL vo.ModelBaseURL, now time.Time) error {
+func (m *Model) ChangeBaseURL(newBaseURL vo.BaseURL, now time.Time) error {
 	if m.IsDeleted() {
 		return ErrModelDeleted
 	}
@@ -252,7 +252,7 @@ func (m *Model) ChangeBaseURL(newBaseURL vo.ModelBaseURL, now time.Time) error {
 	return nil
 }
 
-func (m *Model) ChangeBaseModel(newBaseModel vo.ModelBaseModel, now time.Time) error {
+func (m *Model) ChangeBaseModel(newBaseModel vo.BaseModel, now time.Time) error {
 	if m.IsDeleted() {
 		return ErrModelDeleted
 	}
@@ -270,7 +270,7 @@ func (m *Model) ChangeBaseModel(newBaseModel vo.ModelBaseModel, now time.Time) e
 	return nil
 }
 
-func (m *Model) ChangeAPIKey(newAPIKey *vo.EncryptedModelAPIKey, now time.Time) error {
+func (m *Model) ChangeAPIKey(newAPIKey *vo.EncryptedAPIKey, now time.Time) error {
 	if m.IsDeleted() {
 		return ErrModelDeleted
 	}

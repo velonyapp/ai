@@ -241,15 +241,15 @@ func scanRepoModel(scanner repoModelScanner) (*entity.Model, error) {
 
 	id, _ := vo.NewModelID(idRaw)
 	userID := vo.NewUserID(userIDRaw)
-	displayName, _ := vo.NewModelDisplayName(displayNameRaw)
-	description, _ := vo.NewModelDescription(descriptionRaw)
-	provider, _ := vo.NewModelProvider(parseModelProvider(providerRaw))
-	baseURL, _ := vo.NewModelBaseURL(baseURLRaw)
-	baseModel, _ := vo.NewModelBaseModel(baseModelRaw)
+	displayName, _ := vo.NewDisplayName(displayNameRaw)
+	description, _ := vo.NewDescription(descriptionRaw)
+	provider, _ := vo.NewProvider(parseModelProvider(providerRaw))
+	baseURL, _ := vo.NewBaseURL(baseURLRaw)
+	baseModel, _ := vo.NewBaseModel(baseModelRaw)
 
-	var apiKey *vo.EncryptedModelAPIKey
+	var apiKey *vo.EncryptedAPIKey
 	if len(apiKeyRaw) > 0 {
-		value, _ := vo.NewEncryptedModelAPIKey(apiKeyRaw)
+		value, _ := vo.NewEncryptedAPIKey(apiKeyRaw)
 		apiKey = &value
 	}
 

@@ -78,27 +78,27 @@ func (h *createAgentHandler) Handle(
 		return CreateAgentResult{}, err
 	}
 
-	alias, err := vo.NewAgentAlias(cmd.Alias)
+	alias, err := vo.NewAlias(cmd.Alias)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentAlias
 	}
-	description, err := vo.NewAgentDescription(cmd.Description)
+	description, err := vo.NewDescription(cmd.Description)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentDescription
 	}
-	internalSystemPrompt, err := vo.NewAgentInternalSystemPrompt(cmd.InternalSystemPrompt)
+	internalSystemPrompt, err := vo.NewSystemPrompt(cmd.InternalSystemPrompt)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentInternalSystemPrompt
 	}
-	internalSystemPromptVisibility, err := vo.NewAgentPromptVisibility(cmd.InternalSystemPromptVisibility)
+	internalSystemPromptVisibility, err := vo.NewPromptVisibility(cmd.InternalSystemPromptVisibility)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentPromptVisibility
 	}
-	externalSystemPrompt, err := vo.NewAgentExternalSystemPrompt(cmd.ExternalSystemPrompt)
+	externalSystemPrompt, err := vo.NewSystemPrompt(cmd.ExternalSystemPrompt)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentExternalSystemPrompt
 	}
-	externalSystemPromptVisibility, err := vo.NewAgentPromptVisibility(cmd.ExternalSystemPromptVisibility)
+	externalSystemPromptVisibility, err := vo.NewPromptVisibility(cmd.ExternalSystemPromptVisibility)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentPromptVisibility
 	}

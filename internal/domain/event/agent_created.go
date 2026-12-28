@@ -12,10 +12,10 @@ type AgentCreated struct {
 	BaseDomainEvent
 
 	userID               vo.UserID
-	alias                vo.AgentAlias
-	description          vo.AgentDescription
-	internalSystemPrompt vo.AgentInternalSystemPrompt
-	externalSystemPrompt vo.AgentExternalSystemPrompt
+	alias                vo.Alias
+	description          vo.Description
+	internalSystemPrompt vo.SystemPrompt
+	externalSystemPrompt vo.SystemPrompt
 	createTime           time.Time
 	version              uint32
 }
@@ -23,10 +23,10 @@ type AgentCreated struct {
 func NewAgentCreated(
 	agentID vo.AgentID,
 	userID vo.UserID,
-	alias vo.AgentAlias,
-	description vo.AgentDescription,
-	internalSystemPrompt vo.AgentInternalSystemPrompt,
-	externalSystemPrompt vo.AgentExternalSystemPrompt,
+	alias vo.Alias,
+	description vo.Description,
+	internalSystemPrompt vo.SystemPrompt,
+	externalSystemPrompt vo.SystemPrompt,
 	createTime time.Time,
 	version uint32,
 ) AgentCreated {
@@ -47,19 +47,19 @@ func (e AgentCreated) UserID() vo.UserID {
 	return e.userID
 }
 
-func (e AgentCreated) Alias() vo.AgentAlias {
+func (e AgentCreated) Alias() vo.Alias {
 	return e.alias
 }
 
-func (e AgentCreated) Description() vo.AgentDescription {
+func (e AgentCreated) Description() vo.Description {
 	return e.description
 }
 
-func (e AgentCreated) InternalSystemPrompt() vo.AgentInternalSystemPrompt {
+func (e AgentCreated) InternalSystemPrompt() vo.SystemPrompt {
 	return e.internalSystemPrompt
 }
 
-func (e AgentCreated) ExternalSystemPrompt() vo.AgentExternalSystemPrompt {
+func (e AgentCreated) ExternalSystemPrompt() vo.SystemPrompt {
 	return e.externalSystemPrompt
 }
 

@@ -90,7 +90,7 @@ func (h *updateAgentHandler) Handle(
 	}
 
 	if cmd.Alias != nil {
-		alias, err := vo.NewAgentAlias(*cmd.Alias)
+		alias, err := vo.NewAlias(*cmd.Alias)
 		if err != nil {
 			return UpdateAgentResult{}, common.ErrInvalidAgentAlias
 		}
@@ -100,7 +100,7 @@ func (h *updateAgentHandler) Handle(
 		}
 	}
 	if cmd.Description != nil {
-		description, err := vo.NewAgentDescription(*cmd.Description)
+		description, err := vo.NewDescription(*cmd.Description)
 		if err != nil {
 			return UpdateAgentResult{}, common.ErrInvalidAgentDescription
 		}
@@ -110,7 +110,7 @@ func (h *updateAgentHandler) Handle(
 		}
 	}
 	if cmd.InternalSystemPrompt != nil {
-		internalSystemPrompt, err := vo.NewAgentInternalSystemPrompt(*cmd.InternalSystemPrompt)
+		internalSystemPrompt, err := vo.NewSystemPrompt(*cmd.InternalSystemPrompt)
 		if err != nil {
 			return UpdateAgentResult{}, common.ErrInvalidAgentInternalSystemPrompt
 		}
@@ -120,7 +120,7 @@ func (h *updateAgentHandler) Handle(
 		}
 	}
 	if cmd.InternalSystemPromptVisibility != nil {
-		internalSystemPromptVisibility, err := vo.NewAgentPromptVisibility(*cmd.InternalSystemPromptVisibility)
+		internalSystemPromptVisibility, err := vo.NewPromptVisibility(*cmd.InternalSystemPromptVisibility)
 		if err != nil {
 			return UpdateAgentResult{}, common.ErrInvalidAgentPromptVisibility
 		}
@@ -130,7 +130,7 @@ func (h *updateAgentHandler) Handle(
 		}
 	}
 	if cmd.ExternalSystemPrompt != nil {
-		externalSystemPrompt, err := vo.NewAgentExternalSystemPrompt(*cmd.ExternalSystemPrompt)
+		externalSystemPrompt, err := vo.NewSystemPrompt(*cmd.ExternalSystemPrompt)
 		if err != nil {
 			return UpdateAgentResult{}, common.ErrInvalidAgentExternalSystemPrompt
 		}
@@ -140,7 +140,7 @@ func (h *updateAgentHandler) Handle(
 		}
 	}
 	if cmd.ExternalSystemPromptVisibility != nil {
-		externalSystemPromptVisibility, err := vo.NewAgentPromptVisibility(*cmd.ExternalSystemPromptVisibility)
+		externalSystemPromptVisibility, err := vo.NewPromptVisibility(*cmd.ExternalSystemPromptVisibility)
 		if err != nil {
 			return UpdateAgentResult{}, common.ErrInvalidAgentPromptVisibility
 		}

@@ -48,35 +48,35 @@ func NewAPIKeyCipher(
 	}, nil
 }
 
-func (c *apiKeyCipher) Encrypt(ctx context.Context, apiKey vo.ModelAPIKey) (vo.EncryptedModelAPIKey, error) {
+func (c *apiKeyCipher) Encrypt(ctx context.Context, apiKey vo.APIKey) (vo.EncryptedAPIKey, error) {
 	nonce := make([]byte, c.aead.NonceSize())
 	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
 		c.log.ErrorContext(ctx,
 			"failed to generate nonce for model API key",
 			slog.Any("error", err),
 		)
-		return vo.EncryptedModelAPIKey{}, err
+		return vo.EncryptedAPIKey{}, err
 	}
 
 	ciphertext := c.aead.Seal(nonce, nonce, []byte(apiKey.String()), nil)
 
-	encrypted, err := vo.NewEncryptedModelAPIKey(ciphertext)
+	encrypted, err := vo.NewEncryptedAPIKey(ciphertext)
 	if err != nil {
 		c.log.ErrorContext(ctx,
 			"failed to create encrypted model API key value object",
 			slog.Any("error", err),
 		)
-		return vo.EncryptedModelAPIKey{}, err
+		return vo.EncryptedAPIKey{}, err
 	}
 
 	return encrypted, nil
 }
 
-func (c *apiKeyCipher) Decrypt(ctx context.Context, encrypted vo.EncryptedModelAPIKey) (vo.ModelAPIKey, error) {
+func (c *apiKeyCipher) Decrypt(ctx context.Context, encrypted vo.EncryptedAPIKey) (vo.APIKey, error) {
 	raw := encrypted.Bytes()
 	nonceSize := c.aead.NonceSize()
 	if len(raw) < nonceSize {
-		return vo.ModelAPIKey{}, ErrInvalidCiphertext
+		return vo.APIKey{}, ErrInvalidCiphertext
 	}
 
 	nonce, ciphertext := raw[:nonceSize], raw[nonceSize:]
@@ -86,8 +86,8 @@ func (c *apiKeyCipher) Decrypt(ctx context.Context, encrypted vo.EncryptedModelA
 			"failed to decrypt model API key",
 			slog.Any("error", err),
 		)
-		return vo.ModelAPIKey{}, err
+		return vo.APIKey{}, err
 	}
 
-	return vo.NewModelAPIKey(string(plaintext))
+	return vo.NewAPIKey(string(plaintext))
 }

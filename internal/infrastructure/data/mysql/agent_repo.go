@@ -236,12 +236,12 @@ func scanRepoAgent(scanner repoAgentScanner) (*entity.Agent, error) {
 
 	id, _ := vo.NewAgentID(idRaw)
 	userID := vo.NewUserID(userIDRaw)
-	alias, _ := vo.NewAgentAlias(aliasRaw)
-	description, _ := vo.NewAgentDescription(descriptionRaw)
-	internalSystemPrompt, _ := vo.NewAgentInternalSystemPrompt(internalSystemPromptRaw)
-	internalSystemPromptVisibility, _ := vo.NewAgentPromptVisibility(parseAgentPromptVisibility(internalSystemPromptVisibilityRaw))
-	externalSystemPrompt, _ := vo.NewAgentExternalSystemPrompt(externalSystemPromptRaw)
-	externalSystemPromptVisibility, _ := vo.NewAgentPromptVisibility(parseAgentPromptVisibility(externalSystemPromptVisibilityRaw))
+	alias, _ := vo.NewAlias(aliasRaw)
+	description, _ := vo.NewDescription(descriptionRaw)
+	internalSystemPrompt, _ := vo.NewSystemPrompt(internalSystemPromptRaw)
+	internalSystemPromptVisibility, _ := vo.NewPromptVisibility(parseAgentPromptVisibility(internalSystemPromptVisibilityRaw))
+	externalSystemPrompt, _ := vo.NewSystemPrompt(externalSystemPromptRaw)
+	externalSystemPromptVisibility, _ := vo.NewPromptVisibility(parseAgentPromptVisibility(externalSystemPromptVisibilityRaw))
 
 	return entity.ReconstituteAgent(
 		id,

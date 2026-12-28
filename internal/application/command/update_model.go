@@ -94,7 +94,7 @@ func (h *updateModelHandler) Handle(
 	}
 
 	if cmd.DisplayName != nil {
-		displayName, err := vo.NewModelDisplayName(*cmd.DisplayName)
+		displayName, err := vo.NewDisplayName(*cmd.DisplayName)
 		if err != nil {
 			return UpdateModelResult{}, common.ErrInvalidModelDisplayName
 		}
@@ -104,7 +104,7 @@ func (h *updateModelHandler) Handle(
 		}
 	}
 	if cmd.Description != nil {
-		description, err := vo.NewModelDescription(*cmd.Description)
+		description, err := vo.NewDescription(*cmd.Description)
 		if err != nil {
 			return UpdateModelResult{}, common.ErrInvalidModelDescription
 		}
@@ -114,7 +114,7 @@ func (h *updateModelHandler) Handle(
 		}
 	}
 	if cmd.Provider != nil {
-		provider, err := vo.NewModelProvider(*cmd.Provider)
+		provider, err := vo.NewProvider(*cmd.Provider)
 		if err != nil {
 			return UpdateModelResult{}, common.ErrInvalidModelProvider
 		}
@@ -124,7 +124,7 @@ func (h *updateModelHandler) Handle(
 		}
 	}
 	if cmd.BaseURL != nil {
-		baseURL, err := vo.NewModelBaseURL(*cmd.BaseURL)
+		baseURL, err := vo.NewBaseURL(*cmd.BaseURL)
 		if err != nil {
 			return UpdateModelResult{}, common.ErrInvalidModelBaseURL
 		}
@@ -134,7 +134,7 @@ func (h *updateModelHandler) Handle(
 		}
 	}
 	if cmd.BaseModel != nil {
-		baseModel, err := vo.NewModelBaseModel(*cmd.BaseModel)
+		baseModel, err := vo.NewBaseModel(*cmd.BaseModel)
 		if err != nil {
 			return UpdateModelResult{}, common.ErrInvalidModelBaseModel
 		}
@@ -144,9 +144,9 @@ func (h *updateModelHandler) Handle(
 		}
 	}
 	if cmd.UpdateAPIKey {
-		var encryptedAPIKey *vo.EncryptedModelAPIKey
+		var encryptedAPIKey *vo.EncryptedAPIKey
 		if cmd.APIKey != nil {
-			apiKey, err := vo.NewModelAPIKey(*cmd.APIKey)
+			apiKey, err := vo.NewAPIKey(*cmd.APIKey)
 			if err != nil {
 				return UpdateModelResult{}, common.ErrInvalidModelAPIKey
 			}

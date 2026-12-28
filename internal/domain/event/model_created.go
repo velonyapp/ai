@@ -12,11 +12,11 @@ type ModelCreated struct {
 	BaseDomainEvent
 
 	userID      vo.UserID
-	displayName vo.ModelDisplayName
-	description vo.ModelDescription
-	provider    vo.ModelProvider
-	baseURL     vo.ModelBaseURL
-	baseModel   vo.ModelBaseModel
+	displayName vo.DisplayName
+	description vo.Description
+	provider    vo.Provider
+	baseURL     vo.BaseURL
+	baseModel   vo.BaseModel
 	apiKeySet   bool
 	createTime  time.Time
 	version     uint32
@@ -25,11 +25,11 @@ type ModelCreated struct {
 func NewModelCreated(
 	modelID vo.ModelID,
 	userID vo.UserID,
-	displayName vo.ModelDisplayName,
-	description vo.ModelDescription,
-	provider vo.ModelProvider,
-	baseURL vo.ModelBaseURL,
-	baseModel vo.ModelBaseModel,
+	displayName vo.DisplayName,
+	description vo.Description,
+	provider vo.Provider,
+	baseURL vo.BaseURL,
+	baseModel vo.BaseModel,
 	apiKeySet bool,
 	createTime time.Time,
 	version uint32,
@@ -53,23 +53,23 @@ func (e ModelCreated) UserID() vo.UserID {
 	return e.userID
 }
 
-func (e ModelCreated) DisplayName() vo.ModelDisplayName {
+func (e ModelCreated) DisplayName() vo.DisplayName {
 	return e.displayName
 }
 
-func (e ModelCreated) Description() vo.ModelDescription {
+func (e ModelCreated) Description() vo.Description {
 	return e.description
 }
 
-func (e ModelCreated) Provider() vo.ModelProvider {
+func (e ModelCreated) Provider() vo.Provider {
 	return e.provider
 }
 
-func (e ModelCreated) BaseURL() vo.ModelBaseURL {
+func (e ModelCreated) BaseURL() vo.BaseURL {
 	return e.baseURL
 }
 
-func (e ModelCreated) BaseModel() vo.ModelBaseModel {
+func (e ModelCreated) BaseModel() vo.BaseModel {
 	return e.baseModel
 }
 
