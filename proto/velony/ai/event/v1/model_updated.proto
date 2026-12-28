@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package velony.ai.event.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/velonyapp/ai/gen/event/v1;eventv1";
+
+message ModelUpdatedPayload {
+  string                    model_id     = 1;
+  string                    display_name = 2;
+  string                    description  = 3;
+  string                    provider     = 4;
+  string                    base_url     = 5;
+  string                    base_model   = 6;
+  bool                      api_key_set  = 7;
+  google.protobuf.Timestamp update_time  = 8;
+  uint32                    version      = 9;
+}

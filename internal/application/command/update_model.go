@@ -1,0 +1,183 @@
+package command
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/velonyapp/ai/internal/application/common"
+	"github.com/velonyapp/ai/internal/application/port"
+	"github.com/velonyapp/ai/internal/domain/repo"
+	"github.com/velonyapp/ai/internal/domain/service"
+	"github.com/velonyapp/ai/internal/domain/vo"
+)
+
+type UpdateModel struct {
+	ActorID string
+
+	ModelID      string
+	DisplayName  *string
+	Description  *string
+	Provider     *string
+	BaseURL      *string
+	BaseModel    *string
+	UpdateAPIKey bool
+	APIKey       *string
+}
+
+type UpdateModelResult struct {
+	Model common.ModelResult
+}
+
+func (UpdateModel) resultType() UpdateModelResult {
+	return UpdateModelResult{}
+}
+
+type UpdateModelHandler Handler[UpdateModel, UpdateModelResult]
+
+type updateModelHandler struct {
+	modelRepo    repo.Model
+	modelPolicy  *service.ModelPolicy
+	apiKeyCipher port.APIKeyCipher
+	unitOfWork   port.UnitOfWork
+}
+
+func NewUpdateModelHandler(
+	modelRepo repo.Model,
+	modelPolicy *service.ModelPolicy,
+	apiKeyCipher port.APIKeyCipher,
+	unitOfWork port.UnitOfWork,
+) UpdateModelHandler {
+	return &updateModelHandler{
+		modelRepo:    modelRepo,
+		modelPolicy:  modelPolicy,
+		apiKeyCipher: apiKeyCipher,
+		unitOfWork:   unitOfWork,
+	}
+}
+
+func (h *updateModelHandler) Handle(
+	ctx context.Context,
+	cmd UpdateModel,
+) (UpdateModelResult, error) {
+	now := time.Now().UTC()
+
+	actorID := vo.NewUserID(cmd.ActorID)
+
+	modelID, _ := vo.NewModelID(cmd.ModelID)
+
+	model, err := h.modelRepo.FindByID(ctx, modelID)
+	if err != nil {
+		return UpdateModelResult{}, err
+	}
+	if model == nil {
+		return UpdateModelResult{}, common.ErrModelNotFound
+	}
+
+	if err := h.modelPolicy.CanUpdate(actorID, model); err != nil {
+		if errors.Is(err, service.ErrCannotUpdateModel) {
+			return UpdateModelResult{}, common.ErrForbidden
+		}
+
+		return UpdateModelResult{}, err
+	}
+
+	if cmd.DisplayName != nil {
+		displayName, err := vo.NewModelDisplayName(*cmd.DisplayName)
+		if err != nil {
+			return UpdateModelResult{}, common.ErrInvalidModelDisplayName
+		}
+
+		if err := model.ChangeDisplayName(displayName, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
+	if cmd.Description != nil {
+		description, err := vo.NewModelDescription(*cmd.Description)
+		if err != nil {
+			return UpdateModelResult{}, common.ErrInvalidModelDescription
+		}
+
+		if err := model.ChangeDescription(description, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
+	if cmd.Provider != nil {
+		provider, err := vo.NewModelProvider(*cmd.Provider)
+		if err != nil {
+			return UpdateModelResult{}, common.ErrInvalidModelProvider
+		}
+
+		if err := model.ChangeProvider(provider, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
+	if cmd.BaseURL != nil {
+		baseURL, err := vo.NewModelBaseURL(*cmd.BaseURL)
+		if err != nil {
+			return UpdateModelResult{}, common.ErrInvalidModelBaseURL
+		}
+
+		if err := model.ChangeBaseURL(baseURL, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
+	if cmd.BaseModel != nil {
+		baseModel, err := vo.NewModelBaseModel(*cmd.BaseModel)
+		if err != nil {
+			return UpdateModelResult{}, common.ErrInvalidModelBaseModel
+		}
+
+		if err := model.ChangeBaseModel(baseModel, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
+	if cmd.UpdateAPIKey {
+		var encryptedAPIKey *vo.EncryptedModelAPIKey
+		if cmd.APIKey != nil {
+			apiKey, err := vo.NewModelAPIKey(*cmd.APIKey)
+			if err != nil {
+				return UpdateModelResult{}, common.ErrInvalidModelAPIKey
+			}
+
+			encrypted, err := h.apiKeyCipher.Encrypt(ctx, apiKey)
+			if err != nil {
+				return UpdateModelResult{}, err
+			}
+			encryptedAPIKey = &encrypted
+		}
+
+		if err := model.ChangeAPIKey(encryptedAPIKey, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
+
+	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
+		if err := h.modelRepo.Save(ctx, model); err != nil {
+			if errors.Is(err, repo.ErrModelVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return UpdateModelResult{}, err
+	}
+
+	return UpdateModelResult{
+		Model: common.ModelResult{
+			ID:          model.ID().String(),
+			UserID:      model.UserID().String(),
+			DisplayName: model.DisplayName().String(),
+			Description: model.Description().String(),
+			Provider:    model.Provider().String(),
+			BaseURL:     model.BaseURL().String(),
+			BaseModel:   model.BaseModel().String(),
+			APIKeySet:   model.APIKeySet(),
+			CreateTime:  model.CreateTime(),
+			UpdateTime:  model.UpdateTime(),
+		},
+	}, nil
+}

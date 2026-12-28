@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package velony.ai.event.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/velonyapp/ai/gen/event/v1;eventv1";
+
+message AgentDeletedPayload {
+  string                    agent_id    = 1;
+  google.protobuf.Timestamp delete_time = 2;
+}

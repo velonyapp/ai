@@ -1,0 +1,164 @@
+package command
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/velonyapp/ai/internal/application/common"
+	"github.com/velonyapp/ai/internal/application/port"
+	"github.com/velonyapp/ai/internal/domain/entity"
+	"github.com/velonyapp/ai/internal/domain/repo"
+	"github.com/velonyapp/ai/internal/domain/vo"
+)
+
+type CreateModel struct {
+	ActorID string
+
+	DisplayName string
+	Description string
+	Provider    string
+	BaseURL     string
+	BaseModel   string
+	APIKey      *string
+}
+
+type CreateModelResult struct {
+	Model common.ModelResult
+}
+
+func (CreateModel) resultType() CreateModelResult {
+	return CreateModelResult{}
+}
+
+type CreateModelHandler Handler[CreateModel, CreateModelResult]
+
+type createModelHandler struct {
+	modelRepo     repo.Model
+	userRepo      repo.User
+	userModelRepo repo.UserModel
+	apiKeyCipher  port.APIKeyCipher
+	unitOfWork    port.UnitOfWork
+}
+
+func NewCreateModelHandler(
+	modelRepo repo.Model,
+	userRepo repo.User,
+	userModelRepo repo.UserModel,
+	apiKeyCipher port.APIKeyCipher,
+	unitOfWork port.UnitOfWork,
+) CreateModelHandler {
+	return &createModelHandler{
+		modelRepo:     modelRepo,
+		userRepo:      userRepo,
+		userModelRepo: userModelRepo,
+		apiKeyCipher:  apiKeyCipher,
+		unitOfWork:    unitOfWork,
+	}
+}
+
+func (h *createModelHandler) Handle(
+	ctx context.Context,
+	cmd CreateModel,
+) (CreateModelResult, error) {
+	now := time.Now().UTC()
+
+	actorID := vo.NewUserID(cmd.ActorID)
+
+	actor, err := h.userRepo.FindByID(ctx, actorID)
+	if err != nil {
+		return CreateModelResult{}, err
+	}
+	if actor == nil {
+		return CreateModelResult{}, common.ErrUserNotFound
+	}
+
+	displayName, err := vo.NewModelDisplayName(cmd.DisplayName)
+	if err != nil {
+		return CreateModelResult{}, common.ErrInvalidModelDisplayName
+	}
+	description, err := vo.NewModelDescription(cmd.Description)
+	if err != nil {
+		return CreateModelResult{}, common.ErrInvalidModelDescription
+	}
+	provider, err := vo.NewModelProvider(cmd.Provider)
+	if err != nil {
+		return CreateModelResult{}, common.ErrInvalidModelProvider
+	}
+	baseURL, err := vo.NewModelBaseURL(cmd.BaseURL)
+	if err != nil {
+		return CreateModelResult{}, common.ErrInvalidModelBaseURL
+	}
+	baseModel, err := vo.NewModelBaseModel(cmd.BaseModel)
+	if err != nil {
+		return CreateModelResult{}, common.ErrInvalidModelBaseModel
+	}
+
+	var encryptedAPIKey *vo.EncryptedModelAPIKey
+	if cmd.APIKey != nil {
+		apiKey, err := vo.NewModelAPIKey(*cmd.APIKey)
+		if err != nil {
+			return CreateModelResult{}, common.ErrInvalidModelAPIKey
+		}
+
+		encrypted, err := h.apiKeyCipher.Encrypt(ctx, apiKey)
+		if err != nil {
+			return CreateModelResult{}, err
+		}
+		encryptedAPIKey = &encrypted
+	}
+
+	model := entity.NewModel(
+		actor.ID(),
+		displayName,
+		description,
+		provider,
+		baseURL,
+		baseModel,
+		encryptedAPIKey,
+		now,
+	)
+
+	userModel := entity.NewUserModel(
+		actor.ID(),
+		model.ID(),
+		now,
+	)
+
+	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
+		if err := h.modelRepo.Save(ctx, model); err != nil {
+			if errors.Is(err, repo.ErrModelVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		if err := h.userModelRepo.Save(ctx, userModel); err != nil {
+			if errors.Is(err, repo.ErrUserModelVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return CreateModelResult{}, err
+	}
+
+	return CreateModelResult{
+		Model: common.ModelResult{
+			ID:          model.ID().String(),
+			UserID:      model.UserID().String(),
+			DisplayName: model.DisplayName().String(),
+			Description: model.Description().String(),
+			Provider:    model.Provider().String(),
+			BaseURL:     model.BaseURL().String(),
+			BaseModel:   model.BaseModel().String(),
+			APIKeySet:   model.APIKeySet(),
+			CreateTime:  model.CreateTime(),
+			UpdateTime:  model.UpdateTime(),
+		},
+	}, nil
+}

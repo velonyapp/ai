@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package velony.ai.event.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/velonyapp/ai/gen/event/v1;eventv1";
+
+message AgentCreatedPayload {
+  string                    agent_id               = 1;
+  string                    user_id                = 2;
+  string                    alias                  = 3;
+  string                    description            = 4;
+  string                    internal_system_prompt = 5;
+  string                    external_system_prompt = 6;
+  google.protobuf.Timestamp create_time            = 7;
+  uint32                    version                = 8;
+}

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package velony.ai.api.v1;
+
+option go_package = "github.com/velonyapp/ai/gen/api/v1;apiv1";
+
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED             = 0;
+  VERSION_CONFLICT                     = 1;
+  MODEL_DISPLAY_NAME_INVALID           = 2;
+  MODEL_DESCRIPTION_INVALID            = 3;
+  MODEL_BASE_URL_INVALID               = 4;
+  MODEL_BASE_MODEL_INVALID             = 5;
+  MODEL_API_KEY_INVALID                = 6;
+  AGENT_ALIAS_INVALID                  = 7;
+  AGENT_DESCRIPTION_INVALID            = 8;
+  AGENT_INTERNAL_SYSTEM_PROMPT_INVALID = 9;
+  AGENT_EXTERNAL_SYSTEM_PROMPT_INVALID = 10;
+}

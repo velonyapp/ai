@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package velony.ai.event.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/velonyapp/ai/gen/event/v1;eventv1";
+
+message ModelCreatedPayload {
+  string                    model_id     = 1;
+  string                    user_id      = 2;
+  string                    display_name = 3;
+  string                    description  = 4;
+  string                    provider     = 5;
+  string                    base_url     = 6;
+  string                    base_model   = 7;
+  bool                      api_key_set  = 8;
+  google.protobuf.Timestamp create_time  = 9;
+  uint32                    version      = 10;
+}

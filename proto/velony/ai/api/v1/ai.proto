@@ -1,0 +1,926 @@
+syntax = "proto3";
+
+package velony.ai.api.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/velonyapp/ai/gen/api/v1;apiv1";
+
+option (google.api.resource_definition) = {
+  type    : "api.velony.app/User"
+  pattern : "users/{user}"
+  singular: "user"
+  plural  : "users"
+};
+
+// Provides AI model and agent management operations.
+service AIService {
+  option (google.api.default_host) = "api.velony.app";
+
+  // Retrieves a model by resource name.
+  rpc GetModel(GetModelRequest) returns (Model) {
+    option (google.api.http) = {
+      get: "/v1/{name=models/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Retrieves multiple models by their resource names.
+  rpc BatchGetModels(BatchGetModelsRequest) returns (BatchGetModelsResponse) {
+    option (google.api.http) = {
+      get: "/v1/models:batchGet"
+    };
+    option (google.api.method_signature) = "names";
+  }
+
+  // Looks up multiple models by their resource names.
+  // Returns only models that exist, omitting those that are not found.
+  rpc LookupModels(LookupModelsRequest) returns (LookupModelsResponse) {
+    option (google.api.http) = {
+      get: "/v1/models:lookup"
+    };
+    option (google.api.method_signature) = "names";
+  }
+
+  // Creates a model.
+  rpc CreateModel(CreateModelRequest) returns (Model) {
+    option (google.api.http) = {
+      post: "/v1/models"
+      body: "model"
+    };
+    option (google.api.method_signature) = "model";
+  }
+
+  // Updates a model.
+  rpc UpdateModel(UpdateModelRequest) returns (Model) {
+    option (google.api.http) = {
+      patch: "/v1/{model.name=models/*}"
+      body: "model"
+    };
+    option (google.api.method_signature) = "model,update_mask";
+  }
+
+  // Deletes a model.
+  rpc DeleteModel(DeleteModelRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=models/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Retrieves an agent by resource name.
+  rpc GetAgent(GetAgentRequest) returns (Agent) {
+    option (google.api.http) = {
+      get: "/v1/{name=agents/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Retrieves multiple agents by their resource names.
+  rpc BatchGetAgents(BatchGetAgentsRequest) returns (BatchGetAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/agents:batchGet"
+    };
+    option (google.api.method_signature) = "names";
+  }
+
+  // Looks up multiple agents by their resource names.
+  // Returns only agents that exist, omitting those that are not found.
+  rpc LookupAgents(LookupAgentsRequest) returns (LookupAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/agents:lookup"
+    };
+    option (google.api.method_signature) = "names";
+  }
+
+  // Creates an agent.
+  rpc CreateAgent(CreateAgentRequest) returns (Agent) {
+    option (google.api.http) = {
+      post: "/v1/agents"
+      body: "agent"
+    };
+    option (google.api.method_signature) = "agent";
+  }
+
+  // Updates an agent.
+  rpc UpdateAgent(UpdateAgentRequest) returns (Agent) {
+    option (google.api.http) = {
+      patch: "/v1/{agent.name=agents/*}"
+      body: "agent"
+    };
+    option (google.api.method_signature) = "agent,update_mask";
+  }
+
+  // Deletes an agent.
+  rpc DeleteAgent(DeleteAgentRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=agents/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Retrieves a user model by resource name.
+  // Use `me` as the user ID for the authenticated user.
+  rpc GetUserModel(GetUserModelRequest) returns (UserModel) {
+    option (google.api.http) = {
+      get: "/v1/{name=users/*/models/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists models associated with a user.
+  // Use `me` as the user ID for the authenticated user.
+  rpc ListUserModels(ListUserModelsRequest) returns (ListUserModelsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/models"
+    };
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Retrieves multiple user models by their resource names.
+  // Use `me` as the user ID for the authenticated user.
+  rpc BatchGetUserModels(BatchGetUserModelsRequest) returns (BatchGetUserModelsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/models:batchGet"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
+
+  // Looks up multiple user models by their resource names.
+  // Returns only user models that exist, omitting those that are not found.
+  // Use `me` as the user ID for the authenticated user.
+  rpc LookupUserModels(LookupUserModelsRequest) returns (LookupUserModelsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/models:lookup"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
+
+  // Adds a model to a user's list.
+  // Use `me` as the user ID for the authenticated user.
+  rpc CreateUserModel(CreateUserModelRequest) returns (UserModel) {
+    option (google.api.http) = {
+      post: "/v1/{parent=users/*}/models"
+      body: "user_model"
+    };
+    option (google.api.method_signature) = "parent,user_model";
+  }
+
+  // Removes a model from a user's list.
+  // Use `me` as the user ID for the authenticated user.
+  rpc DeleteUserModel(DeleteUserModelRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=users/*/models/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Retrieves a user agent by resource name.
+  // Use `me` as the user ID for the authenticated user.
+  rpc GetUserAgent(GetUserAgentRequest) returns (UserAgent) {
+    option (google.api.http) = {
+      get: "/v1/{name=users/*/agents/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists agents associated with a user.
+  // Use `me` as the user ID for the authenticated user.
+  rpc ListUserAgents(ListUserAgentsRequest) returns (ListUserAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/agents"
+    };
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Retrieves multiple user agents by their resource names.
+  // Use `me` as the user ID for the authenticated user.
+  rpc BatchGetUserAgents(BatchGetUserAgentsRequest) returns (BatchGetUserAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/agents:batchGet"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
+
+  // Looks up multiple user agents by their resource names.
+  // Returns only user agents that exist, omitting those that are not found.
+  // Use `me` as the user ID for the authenticated user.
+  rpc LookupUserAgents(LookupUserAgentsRequest) returns (LookupUserAgentsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/agents:lookup"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
+
+  // Adds an agent to a user's list.
+  // Use `me` as the user ID for the authenticated user.
+  rpc CreateUserAgent(CreateUserAgentRequest) returns (UserAgent) {
+    option (google.api.http) = {
+      post: "/v1/{parent=users/*}/agents"
+      body: "user_agent"
+    };
+    option (google.api.method_signature) = "parent,user_agent";
+  }
+
+  // Removes an agent from a user's list.
+  // Use `me` as the user ID for the authenticated user.
+  rpc DeleteUserAgent(DeleteUserAgentRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=users/*/agents/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+}
+
+message Model {
+  enum Provider {
+    PROVIDER_UNSPECIFIED = 0;
+
+    OPENAI_COMPATIBLE = 1;
+    OPENAI_RESPONSES  = 2;
+    ANTHROPIC         = 3;
+    GEMINI            = 4;
+  }
+
+  option (google.api.resource) = {
+    type    : "api.velony.app/Model"
+    pattern : "models/{model}"
+    singular: "model"
+    plural  : "models"
+  };
+
+  // The resource name of the model.
+  //
+  // Format: `models/{model}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The user who owns the model.
+  //
+  // Format: `users/{user}`
+  string user = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
+    }
+  ];
+
+  // The human-readable display name of the model, 1–100 characters long.
+  string display_name = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The model description, up to 2000 characters.
+  string description = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The upstream wire protocol provider used to call the model.
+  Provider provider = 5 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The base URL of the model provider endpoint.
+  string base_url = 6 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The upstream model identifier sent to the provider API, 1–255 characters long.
+  string base_model = 7 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Input only. The API key used to authenticate with the provider endpoint.
+  optional string api_key = 8 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Whether an API key is configured for the model.
+  bool api_key_set = 9 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The time when the model was created.
+  google.protobuf.Timestamp create_time = 10 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // The time when the model was last updated.
+  google.protobuf.Timestamp update_time = 11 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message Agent {
+  // Visibility level of an agent's system prompt.
+  enum PromptVisibility {
+    // Unspecified visibility; defaults to `PRIVATE` on creation.
+    PROMPT_VISIBILITY_UNSPECIFIED = 0;
+
+    // Visible only to the agent owner.
+    PRIVATE = 1;
+
+    // Visible to all authenticated users.
+    PUBLIC = 2;
+  }
+
+  option (google.api.resource) = {
+    type    : "api.velony.app/Agent"
+    pattern : "agents/{agent}"
+    singular: "agent"
+    plural  : "agents"
+  };
+
+  // The resource name of the agent.
+  //
+  // Format: `agents/{agent}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The user who owns the agent.
+  //
+  // Format: `users/{user}`
+  string user = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
+    }
+  ];
+
+  // The agent alias used in prompts and UI, 1–100 characters long.
+  string alias = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The agent description, up to 2000 characters.
+  string description = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The internal system prompt describing how the agent sees itself, up to 65536 characters.
+  // Omitted for non-owners when `internal_system_prompt_visibility` is `PRIVATE`.
+  optional string internal_system_prompt = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The visibility of `internal_system_prompt`. Defaults to `PRIVATE`.
+  PromptVisibility internal_system_prompt_visibility = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The external system prompt describing how other agents see this agent, up to 65536 characters.
+  // Omitted for non-owners when `external_system_prompt_visibility` is `PRIVATE`.
+  optional string external_system_prompt = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The visibility of `external_system_prompt`. Defaults to `PRIVATE`.
+  PromptVisibility external_system_prompt_visibility = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The time when the agent was created.
+  google.protobuf.Timestamp create_time = 9 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // The time when the agent was last updated.
+  google.protobuf.Timestamp update_time = 10 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message GetModelRequest {
+  // The model to retrieve.
+  //
+  // Format: `models/{model}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Model"
+    }
+  ];
+}
+
+message BatchGetModelsRequest {
+  // The models to retrieve.
+  // A maximum of `100` models can be retrieved in a batch.
+  //
+  // Format: `models/{model}`
+  repeated string names = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Model"
+    }
+  ];
+}
+
+message BatchGetModelsResponse {
+  // The requested models.
+  repeated Model models = 1;
+}
+
+message LookupModelsRequest {
+  // The models to look up.
+  // A maximum of `100` models can be looked up in a request.
+  //
+  // Format: `models/{model}`
+  repeated string names = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Model"
+    }
+  ];
+}
+
+message LookupModelsResponse {
+  // The models found, keyed by the requested resource names.
+  // Models that do not exist are omitted.
+  map<string, Model> models = 1;
+}
+
+message CreateModelRequest {
+  // The model to create.
+  Model model = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message UpdateModelRequest {
+  // The model to update, identified by its `name`.
+  //
+  // Format: `models/{model}`
+  Model model = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteModelRequest {
+  // The model to delete.
+  //
+  // Format: `models/{model}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Model"
+    }
+  ];
+}
+
+message GetAgentRequest {
+  // The agent to retrieve.
+  //
+  // Format: `agents/{agent}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
+    }
+  ];
+}
+
+message BatchGetAgentsRequest {
+  // The agents to retrieve.
+  // A maximum of `100` agents can be retrieved in a batch.
+  //
+  // Format: `agents/{agent}`
+  repeated string names = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
+    }
+  ];
+}
+
+message BatchGetAgentsResponse {
+  // The requested agents.
+  repeated Agent agents = 1;
+}
+
+message LookupAgentsRequest {
+  // The agents to look up.
+  // A maximum of `100` agents can be looked up in a request.
+  //
+  // Format: `agents/{agent}`
+  repeated string names = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
+    }
+  ];
+}
+
+message LookupAgentsResponse {
+  // The agents found, keyed by the requested resource names.
+  // Agents that do not exist are omitted.
+  map<string, Agent> agents = 1;
+}
+
+message CreateAgentRequest {
+  // The agent to create.
+  Agent agent = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message UpdateAgentRequest {
+  // The agent to update, identified by its `name`.
+  //
+  // Format: `agents/{agent}`
+  Agent agent = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteAgentRequest {
+  // The agent to delete.
+  //
+  // Format: `agents/{agent}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
+    }
+  ];
+}
+
+message UserModel {
+  option (google.api.resource) = {
+    type    : "api.velony.app/UserModel"
+    pattern : "users/{user}/models/{user_model}"
+    singular: "userModel"
+    plural  : "userModels"
+  };
+
+  // The resource name of the user model.
+  //
+  // Format: `users/{user}/models/{user_model}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The model associated with the user.
+  //
+  // Format: `models/{model}`
+  string model = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Model"
+    }
+  ];
+
+  // The time when the model was added to the user's list.
+  google.protobuf.Timestamp create_time = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // The time when the user model was last updated.
+  google.protobuf.Timestamp update_time = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message UserAgent {
+  option (google.api.resource) = {
+    type    : "api.velony.app/UserAgent"
+    pattern : "users/{user}/agents/{user_agent}"
+    singular: "userAgent"
+    plural  : "userAgents"
+  };
+
+  // The resource name of the user agent.
+  //
+  // Format: `users/{user}/agents/{user_agent}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The agent associated with the user.
+  //
+  // Format: `agents/{agent}`
+  string agent = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Agent"
+    }
+  ];
+
+  // The time when the agent was added to the user's list.
+  google.protobuf.Timestamp create_time = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // The time when the user agent was last updated.
+  google.protobuf.Timestamp update_time = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message GetUserModelRequest {
+  // The user model to retrieve.
+  // Use `me` as the user ID for the authenticated user.
+  // The returned user model uses its canonical resource name.
+  //
+  // Format: `users/{user}/models/{user_model}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserModel"
+    }
+  ];
+}
+
+message ListUserModelsRequest {
+  // The user whose models are being listed.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserModel"
+    }
+  ];
+
+  // The maximum number of user models to return.
+  // Defaults to 20; values above 100 are treated as 100.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // A page token from a previous `ListUserModels` call.
+  // All other request parameters must match that call.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListUserModelsResponse {
+  // The user models for the specified user.
+  repeated UserModel user_models = 1;
+
+  // The token for the next page, if any.
+  string next_page_token = 2;
+}
+
+message BatchGetUserModelsRequest {
+  // The user containing the user models to retrieve.
+  // All `names` must belong to this user.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserModel"
+    }
+  ];
+
+  // The user models to retrieve.
+  // Returned user models use their canonical resource names.
+  // A maximum of `100` user models can be retrieved in a batch.
+  //
+  // Format: `users/{user}/models/{user_model}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserModel"
+    }
+  ];
+}
+
+message BatchGetUserModelsResponse {
+  // The requested user models.
+  repeated UserModel user_models = 1;
+}
+
+message LookupUserModelsRequest {
+  // The user containing the user models to look up.
+  // All `names` must belong to this user.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserModel"
+    }
+  ];
+
+  // The user models to look up.
+  // A maximum of `100` user models can be looked up in a request.
+  //
+  // Format: `users/{user}/models/{user_model}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserModel"
+    }
+  ];
+}
+
+message LookupUserModelsResponse {
+  // The user models found, keyed by the requested resource names, including aliases.
+  // User model values use their canonical resource names.
+  // User models that do not exist are omitted.
+  map<string, UserModel> user_models = 1;
+}
+
+message CreateUserModelRequest {
+  // The user to add a model to.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserModel"
+    }
+  ];
+
+  // The user model to add.
+  UserModel user_model = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message DeleteUserModelRequest {
+  // The user model to remove.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}/models/{user_model}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserModel"
+    }
+  ];
+}
+
+message GetUserAgentRequest {
+  // The user agent to retrieve.
+  // Use `me` as the user ID for the authenticated user.
+  // The returned user agent uses its canonical resource name.
+  //
+  // Format: `users/{user}/agents/{user_agent}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAgent"
+    }
+  ];
+}
+
+message ListUserAgentsRequest {
+  // The user whose agents are being listed.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserAgent"
+    }
+  ];
+
+  // The maximum number of user agents to return.
+  // Defaults to 20; values above 100 are treated as 100.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // A page token from a previous `ListUserAgents` call.
+  // All other request parameters must match that call.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListUserAgentsResponse {
+  // The user agents for the specified user.
+  repeated UserAgent user_agents = 1;
+
+  // The token for the next page, if any.
+  string next_page_token = 2;
+}
+
+message BatchGetUserAgentsRequest {
+  // The user containing the user agents to retrieve.
+  // All `names` must belong to this user.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserAgent"
+    }
+  ];
+
+  // The user agents to retrieve.
+  // Returned user agents use their canonical resource names.
+  // A maximum of `100` user agents can be retrieved in a batch.
+  //
+  // Format: `users/{user}/agents/{user_agent}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAgent"
+    }
+  ];
+}
+
+message BatchGetUserAgentsResponse {
+  // The requested user agents.
+  repeated UserAgent user_agents = 1;
+}
+
+message LookupUserAgentsRequest {
+  // The user containing the user agents to look up.
+  // All `names` must belong to this user.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserAgent"
+    }
+  ];
+
+  // The user agents to look up.
+  // A maximum of `100` user agents can be looked up in a request.
+  //
+  // Format: `users/{user}/agents/{user_agent}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAgent"
+    }
+  ];
+}
+
+message LookupUserAgentsResponse {
+  // The user agents found, keyed by the requested resource names, including aliases.
+  // User agent values use their canonical resource names.
+  // User agents that do not exist are omitted.
+  map<string, UserAgent> user_agents = 1;
+}
+
+message CreateUserAgentRequest {
+  // The user to add an agent to.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/UserAgent"
+    }
+  ];
+
+  // The user agent to add.
+  UserAgent user_agent = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message DeleteUserAgentRequest {
+  // The user agent to remove.
+  // Use `me` as the user ID for the authenticated user.
+  //
+  // Format: `users/{user}/agents/{user_agent}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAgent"
+    }
+  ];
+}

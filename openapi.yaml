@@ -1,0 +1,916 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: AIService API
+    description: Provides AI model and agent management operations.
+    version: 0.0.1
+servers:
+    - url: https://api.velony.app
+paths:
+    /v1/agents:
+        post:
+            tags:
+                - AIService
+            description: Creates an agent.
+            operationId: AIService_CreateAgent
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+    /v1/agents/{agent}:
+        get:
+            tags:
+                - AIService
+            description: Retrieves an agent by resource name.
+            operationId: AIService_GetAgent
+            parameters:
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+        delete:
+            tags:
+                - AIService
+            description: Deletes an agent.
+            operationId: AIService_DeleteAgent
+            parameters:
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        patch:
+            tags:
+                - AIService
+            description: Updates an agent.
+            operationId: AIService_UpdateAgent
+            parameters:
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: The fields to update.
+                  schema:
+                    type: string
+                    format: field-mask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+    /v1/agents:batchGet:
+        get:
+            tags:
+                - AIService
+            description: Retrieves multiple agents by their resource names.
+            operationId: AIService_BatchGetAgents
+            parameters:
+                - name: names
+                  in: query
+                  description: |-
+                    The agents to retrieve.
+                     A maximum of `100` agents can be retrieved in a batch.
+
+                     Format: `agents/{agent}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.BatchGetAgentsResponse'
+    /v1/agents:lookup:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Looks up multiple agents by their resource names.
+                 Returns only agents that exist, omitting those that are not found.
+            operationId: AIService_LookupAgents
+            parameters:
+                - name: names
+                  in: query
+                  description: |-
+                    The agents to look up.
+                     A maximum of `100` agents can be looked up in a request.
+
+                     Format: `agents/{agent}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.LookupAgentsResponse'
+    /v1/models:
+        post:
+            tags:
+                - AIService
+            description: Creates a model.
+            operationId: AIService_CreateModel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.ai.api.v1.Model'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.Model'
+    /v1/models/{model}:
+        get:
+            tags:
+                - AIService
+            description: Retrieves a model by resource name.
+            operationId: AIService_GetModel
+            parameters:
+                - name: model
+                  in: path
+                  description: The model id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.Model'
+        delete:
+            tags:
+                - AIService
+            description: Deletes a model.
+            operationId: AIService_DeleteModel
+            parameters:
+                - name: model
+                  in: path
+                  description: The model id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        patch:
+            tags:
+                - AIService
+            description: Updates a model.
+            operationId: AIService_UpdateModel
+            parameters:
+                - name: model
+                  in: path
+                  description: The model id.
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  description: The fields to update.
+                  schema:
+                    type: string
+                    format: field-mask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.ai.api.v1.Model'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.Model'
+    /v1/models:batchGet:
+        get:
+            tags:
+                - AIService
+            description: Retrieves multiple models by their resource names.
+            operationId: AIService_BatchGetModels
+            parameters:
+                - name: names
+                  in: query
+                  description: |-
+                    The models to retrieve.
+                     A maximum of `100` models can be retrieved in a batch.
+
+                     Format: `models/{model}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.BatchGetModelsResponse'
+    /v1/models:lookup:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Looks up multiple models by their resource names.
+                 Returns only models that exist, omitting those that are not found.
+            operationId: AIService_LookupModels
+            parameters:
+                - name: names
+                  in: query
+                  description: |-
+                    The models to look up.
+                     A maximum of `100` models can be looked up in a request.
+
+                     Format: `models/{model}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.LookupModelsResponse'
+    /v1/users/{user}/agents:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Lists agents associated with a user.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_ListUserAgents
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: |-
+                    The maximum number of user agents to return.
+                     Defaults to 20; values above 100 are treated as 100.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: |-
+                    A page token from a previous `ListUserAgents` call.
+                     All other request parameters must match that call.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.ListUserAgentsResponse'
+        post:
+            tags:
+                - AIService
+            description: |-
+                Adds an agent to a user's list.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_CreateUserAgent
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
+    /v1/users/{user}/agents/{agent}:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Retrieves a user agent by resource name.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_GetUserAgent
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
+        delete:
+            tags:
+                - AIService
+            description: |-
+                Removes an agent from a user's list.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_DeleteUserAgent
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: agent
+                  in: path
+                  description: The agent id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/users/{user}/agents:batchGet:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Retrieves multiple user agents by their resource names.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_BatchGetUserAgents
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: |-
+                    The user agents to retrieve.
+                     Returned user agents use their canonical resource names.
+                     A maximum of `100` user agents can be retrieved in a batch.
+
+                     Format: `users/{user}/agents/{user_agent}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.BatchGetUserAgentsResponse'
+    /v1/users/{user}/agents:lookup:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Looks up multiple user agents by their resource names.
+                 Returns only user agents that exist, omitting those that are not found.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_LookupUserAgents
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: |-
+                    The user agents to look up.
+                     A maximum of `100` user agents can be looked up in a request.
+
+                     Format: `users/{user}/agents/{user_agent}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.LookupUserAgentsResponse'
+    /v1/users/{user}/models:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Lists models associated with a user.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_ListUserModels
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: |-
+                    The maximum number of user models to return.
+                     Defaults to 20; values above 100 are treated as 100.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: |-
+                    A page token from a previous `ListUserModels` call.
+                     All other request parameters must match that call.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.ListUserModelsResponse'
+        post:
+            tags:
+                - AIService
+            description: |-
+                Adds a model to a user's list.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_CreateUserModel
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
+    /v1/users/{user}/models/{model}:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Retrieves a user model by resource name.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_GetUserModel
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: model
+                  in: path
+                  description: The model id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
+        delete:
+            tags:
+                - AIService
+            description: |-
+                Removes a model from a user's list.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_DeleteUserModel
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: model
+                  in: path
+                  description: The model id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/users/{user}/models:batchGet:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Retrieves multiple user models by their resource names.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_BatchGetUserModels
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: |-
+                    The user models to retrieve.
+                     Returned user models use their canonical resource names.
+                     A maximum of `100` user models can be retrieved in a batch.
+
+                     Format: `users/{user}/models/{user_model}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.BatchGetUserModelsResponse'
+    /v1/users/{user}/models:lookup:
+        get:
+            tags:
+                - AIService
+            description: |-
+                Looks up multiple user models by their resource names.
+                 Returns only user models that exist, omitting those that are not found.
+                 Use `me` as the user ID for the authenticated user.
+            operationId: AIService_LookupUserModels
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: names
+                  in: query
+                  description: |-
+                    The user models to look up.
+                     A maximum of `100` user models can be looked up in a request.
+
+                     Format: `users/{user}/models/{user_model}`
+                  schema:
+                    type: array
+                    items:
+                        type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.ai.api.v1.LookupUserModelsResponse'
+components:
+    schemas:
+        velony.ai.api.v1.Agent:
+            required:
+                - alias
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        The resource name of the agent.
+
+                         Format: `agents/{agent}`
+                user:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        The user who owns the agent.
+
+                         Format: `users/{user}`
+                alias:
+                    type: string
+                    description: The agent alias used in prompts and UI, 1–100 characters long.
+                description:
+                    type: string
+                    description: The agent description, up to 2000 characters.
+                internalSystemPrompt:
+                    type: string
+                    description: |-
+                        The internal system prompt describing how the agent sees itself, up to 65536 characters.
+                         Omitted for non-owners when `internal_system_prompt_visibility` is `PRIVATE`.
+                internalSystemPromptVisibility:
+                    type: integer
+                    description: The visibility of `internal_system_prompt`. Defaults to `PRIVATE`.
+                    format: enum
+                externalSystemPrompt:
+                    type: string
+                    description: |-
+                        The external system prompt describing how other agents see this agent, up to 65536 characters.
+                         Omitted for non-owners when `external_system_prompt_visibility` is `PRIVATE`.
+                externalSystemPromptVisibility:
+                    type: integer
+                    description: The visibility of `external_system_prompt`. Defaults to `PRIVATE`.
+                    format: enum
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the agent was created.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the agent was last updated.
+                    format: date-time
+        velony.ai.api.v1.BatchGetAgentsResponse:
+            type: object
+            properties:
+                agents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+                    description: The requested agents.
+        velony.ai.api.v1.BatchGetModelsResponse:
+            type: object
+            properties:
+                models:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.ai.api.v1.Model'
+                    description: The requested models.
+        velony.ai.api.v1.BatchGetUserAgentsResponse:
+            type: object
+            properties:
+                userAgents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
+                    description: The requested user agents.
+        velony.ai.api.v1.BatchGetUserModelsResponse:
+            type: object
+            properties:
+                userModels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
+                    description: The requested user models.
+        velony.ai.api.v1.ListUserAgentsResponse:
+            type: object
+            properties:
+                userAgents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
+                    description: The user agents for the specified user.
+                nextPageToken:
+                    type: string
+                    description: The token for the next page, if any.
+        velony.ai.api.v1.ListUserModelsResponse:
+            type: object
+            properties:
+                userModels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
+                    description: The user models for the specified user.
+                nextPageToken:
+                    type: string
+                    description: The token for the next page, if any.
+        velony.ai.api.v1.LookupAgentsResponse:
+            type: object
+            properties:
+                agents:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.ai.api.v1.Agent'
+                    description: |-
+                        The agents found, keyed by the requested resource names.
+                         Agents that do not exist are omitted.
+        velony.ai.api.v1.LookupModelsResponse:
+            type: object
+            properties:
+                models:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.ai.api.v1.Model'
+                    description: |-
+                        The models found, keyed by the requested resource names.
+                         Models that do not exist are omitted.
+        velony.ai.api.v1.LookupUserAgentsResponse:
+            type: object
+            properties:
+                userAgents:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
+                    description: |-
+                        The user agents found, keyed by the requested resource names, including aliases.
+                         User agent values use their canonical resource names.
+                         User agents that do not exist are omitted.
+        velony.ai.api.v1.LookupUserModelsResponse:
+            type: object
+            properties:
+                userModels:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
+                    description: |-
+                        The user models found, keyed by the requested resource names, including aliases.
+                         User model values use their canonical resource names.
+                         User models that do not exist are omitted.
+        velony.ai.api.v1.Model:
+            required:
+                - displayName
+                - provider
+                - baseUrl
+                - baseModel
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        The resource name of the model.
+
+                         Format: `models/{model}`
+                user:
+                    readOnly: true
+                    type: string
+                    description: |-
+                        The user who owns the model.
+
+                         Format: `users/{user}`
+                displayName:
+                    type: string
+                    description: The human-readable display name of the model, 1–100 characters long.
+                description:
+                    type: string
+                    description: The model description, up to 2000 characters.
+                provider:
+                    type: integer
+                    description: The upstream wire protocol provider used to call the model.
+                    format: enum
+                baseUrl:
+                    type: string
+                    description: The base URL of the model provider endpoint.
+                baseModel:
+                    type: string
+                    description: The upstream model identifier sent to the provider API, 1–255 characters long.
+                apiKey:
+                    writeOnly: true
+                    type: string
+                    description: Input only. The API key used to authenticate with the provider endpoint.
+                apiKeySet:
+                    readOnly: true
+                    type: boolean
+                    description: Whether an API key is configured for the model.
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the model was created.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the model was last updated.
+                    format: date-time
+        velony.ai.api.v1.UserAgent:
+            required:
+                - agent
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        The resource name of the user agent.
+
+                         Format: `users/{user}/agents/{user_agent}`
+                agent:
+                    type: string
+                    description: |-
+                        The agent associated with the user.
+
+                         Format: `agents/{agent}`
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the agent was added to the user's list.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the user agent was last updated.
+                    format: date-time
+        velony.ai.api.v1.UserModel:
+            required:
+                - model
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: |-
+                        The resource name of the user model.
+
+                         Format: `users/{user}/models/{user_model}`
+                model:
+                    type: string
+                    description: |-
+                        The model associated with the user.
+
+                         Format: `models/{model}`
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the model was added to the user's list.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the user model was last updated.
+                    format: date-time
+tags:
+    - name: AIService
