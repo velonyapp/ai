@@ -74,6 +74,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidPageSize.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrInvalidFilter):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidFilter.Error(),
+					)
 				case errors.Is(err, presentationservice.ErrUnauthenticated):
 					return reply, kerrors.Unauthorized("",
 						presentationservice.ErrUnauthenticated.Error(),

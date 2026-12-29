@@ -145,36 +145,67 @@ func (q *userModelQuery) BatchFind(ctx context.Context, userID vo.UserID, userMo
 }
 
 type userModelCursor struct {
-	UserID string    `json:"user_id"`
-	Time   time.Time `json:"time"`
-	ID     string    `json:"id"`
+	UserID  string    `json:"user_id"`
+	ModelID *string   `json:"model_id,omitempty"`
+	Time    time.Time `json:"time"`
+	ID      string    `json:"id"`
 }
 
-func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize int32, pageToken string) ([]common.UserModelResult, string, error) {
+func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, filter query.UserModelFilter, pageSize int32, pageToken string) ([]common.UserModelResult, string, error) {
+	var filterModelID *string
+	if filter.ModelID != nil {
+		id := filter.ModelID.String()
+		filterModelID = &id
+	}
+
 	var (
 		rows *sql.Rows
 		err  error
 	)
 	if pageToken == "" {
-		const query = `
-			SELECT
-				id,
-				user_id,
-				model_id,
-				create_time,
-				update_time
-			FROM user_models
-			WHERE user_id = ?
-			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
-		`
+		if filter.ModelID == nil {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					model_id,
+					create_time,
+					update_time
+				FROM user_models
+				WHERE user_id = ?
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
 
-		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-			userID.String(),
-			int64(pageSize)+1,
-		)
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				int64(pageSize)+1,
+			)
+		} else {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					model_id,
+					create_time,
+					update_time
+				FROM user_models
+				WHERE user_id = ?
+					AND model_id = ?
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
+
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				filter.ModelID.String(),
+				int64(pageSize)+1,
+			)
+		}
 	} else {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
 		if decodeErr != nil {
@@ -184,33 +215,62 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 		var cursor userModelCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
 			cursor.UserID != userID.String() ||
+			(cursor.ModelID == nil) != (filterModelID == nil) ||
+			(cursor.ModelID != nil && *cursor.ModelID != *filterModelID) ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
 		}
 
-		const query = `
-			SELECT
-				id,
-				user_id,
-				model_id,
-				create_time,
-				update_time
-			FROM user_models
-			WHERE user_id = ?
-				AND (create_time, id) < (?, ?)
-			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
-		`
+		if filter.ModelID == nil {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					model_id,
+					create_time,
+					update_time
+				FROM user_models
+				WHERE user_id = ?
+					AND (create_time, id) < (?, ?)
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
 
-		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-			userID.String(),
-			cursor.Time,
-			cursor.ID,
-			int64(pageSize)+1,
-		)
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				cursor.Time,
+				cursor.ID,
+				int64(pageSize)+1,
+			)
+		} else {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					model_id,
+					create_time,
+					update_time
+				FROM user_models
+				WHERE user_id = ?
+					AND model_id = ?
+					AND (create_time, id) < (?, ?)
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
+
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				filter.ModelID.String(),
+				cursor.Time,
+				cursor.ID,
+				int64(pageSize)+1,
+			)
+		}
 	}
 	if err != nil {
 		q.log.ErrorContext(ctx,
@@ -227,9 +287,10 @@ func (q *userModelQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 	for rows.Next() {
 		if len(userModels) == int(pageSize) {
 			nextCursor := userModelCursor{
-				UserID: userID.String(),
-				Time:   userModels[len(userModels)-1].CreateTime,
-				ID:     userModels[len(userModels)-1].ID,
+				UserID:  userID.String(),
+				ModelID: filterModelID,
+				Time:    userModels[len(userModels)-1].CreateTime,
+				ID:      userModels[len(userModels)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)

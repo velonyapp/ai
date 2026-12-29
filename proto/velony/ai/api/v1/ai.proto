@@ -680,6 +680,13 @@ message ListUserModelsRequest {
   string page_token = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
+
+  // An AIP-160 filter expression.
+  // Supported expressions:
+  // - `model = "models/{model}"`
+  string filter = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
 }
 
 message ListUserModelsResponse {
@@ -819,6 +826,13 @@ message ListUserAgentsRequest {
   // A page token from a previous `ListUserAgents` call.
   // All other request parameters must match that call.
   string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // An AIP-160 filter expression.
+  // Supported expressions:
+  // - `agent = "agents/{agent}"`
+  string filter = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }

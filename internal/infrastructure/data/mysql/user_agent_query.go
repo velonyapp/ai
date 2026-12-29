@@ -145,36 +145,67 @@ func (q *userAgentQuery) BatchFind(ctx context.Context, userID vo.UserID, userAg
 }
 
 type userAgentCursor struct {
-	UserID string    `json:"user_id"`
-	Time   time.Time `json:"time"`
-	ID     string    `json:"id"`
+	UserID  string    `json:"user_id"`
+	AgentID *string   `json:"agent_id,omitempty"`
+	Time    time.Time `json:"time"`
+	ID      string    `json:"id"`
 }
 
-func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize int32, pageToken string) ([]common.UserAgentResult, string, error) {
+func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, filter query.UserAgentFilter, pageSize int32, pageToken string) ([]common.UserAgentResult, string, error) {
+	var filterAgentID *string
+	if filter.AgentID != nil {
+		id := filter.AgentID.String()
+		filterAgentID = &id
+	}
+
 	var (
 		rows *sql.Rows
 		err  error
 	)
 	if pageToken == "" {
-		const query = `
-			SELECT
-				id,
-				user_id,
-				agent_id,
-				create_time,
-				update_time
-			FROM user_agents
-			WHERE user_id = ?
-			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
-		`
+		if filter.AgentID == nil {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					agent_id,
+					create_time,
+					update_time
+				FROM user_agents
+				WHERE user_id = ?
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
 
-		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-			userID.String(),
-			int64(pageSize)+1,
-		)
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				int64(pageSize)+1,
+			)
+		} else {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					agent_id,
+					create_time,
+					update_time
+				FROM user_agents
+				WHERE user_id = ?
+					AND agent_id = ?
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
+
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				filter.AgentID.String(),
+				int64(pageSize)+1,
+			)
+		}
 	} else {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
 		if decodeErr != nil {
@@ -184,33 +215,62 @@ func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 		var cursor userAgentCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
 			cursor.UserID != userID.String() ||
+			(cursor.AgentID == nil) != (filterAgentID == nil) ||
+			(cursor.AgentID != nil && *cursor.AgentID != *filterAgentID) ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
 		}
 
-		const query = `
-			SELECT
-				id,
-				user_id,
-				agent_id,
-				create_time,
-				update_time
-			FROM user_agents
-			WHERE user_id = ?
-				AND (create_time, id) < (?, ?)
-			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
-		`
+		if filter.AgentID == nil {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					agent_id,
+					create_time,
+					update_time
+				FROM user_agents
+				WHERE user_id = ?
+					AND (create_time, id) < (?, ?)
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
 
-		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-			userID.String(),
-			cursor.Time,
-			cursor.ID,
-			int64(pageSize)+1,
-		)
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				cursor.Time,
+				cursor.ID,
+				int64(pageSize)+1,
+			)
+		} else {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					agent_id,
+					create_time,
+					update_time
+				FROM user_agents
+				WHERE user_id = ?
+					AND agent_id = ?
+					AND (create_time, id) < (?, ?)
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
+
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				filter.AgentID.String(),
+				cursor.Time,
+				cursor.ID,
+				int64(pageSize)+1,
+			)
+		}
 	}
 	if err != nil {
 		q.log.ErrorContext(ctx,
@@ -227,9 +287,10 @@ func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 	for rows.Next() {
 		if len(userAgents) == int(pageSize) {
 			nextCursor := userAgentCursor{
-				UserID: userID.String(),
-				Time:   userAgents[len(userAgents)-1].CreateTime,
-				ID:     userAgents[len(userAgents)-1].ID,
+				UserID:  userID.String(),
+				AgentID: filterAgentID,
+				Time:    userAgents[len(userAgents)-1].CreateTime,
+				ID:      userAgents[len(userAgents)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)

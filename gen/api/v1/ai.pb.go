@@ -1381,7 +1381,11 @@ type ListUserModelsRequest struct {
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// A page token from a previous `ListUserModels` call.
 	// All other request parameters must match that call.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression.
+	// Supported expressions:
+	// - `model = "models/{model}"`
+	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1433,6 +1437,13 @@ func (x *ListUserModelsRequest) GetPageSize() int32 {
 func (x *ListUserModelsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListUserModelsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -1872,7 +1883,11 @@ type ListUserAgentsRequest struct {
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// A page token from a previous `ListUserAgents` call.
 	// All other request parameters must match that call.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An AIP-160 filter expression.
+	// Supported expressions:
+	// - `agent = "agents/{agent}"`
+	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1924,6 +1939,13 @@ func (x *ListUserAgentsRequest) GetPageSize() int32 {
 func (x *ListUserAgentsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListUserAgentsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
 	}
 	return ""
 }
@@ -2429,12 +2451,13 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"userAgents2\tuserAgent\"K\n" +
 	"\x13GetUserModelRequest\x124\n" +
 	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18api.velony.app/UserModelR\x04name\"\x97\x01\n" +
+	"\x18api.velony.app/UserModelR\x04name\"\xb4\x01\n" +
 	"\x15ListUserModelsRequest\x128\n" +
 	"\x06parent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\x12\x18api.velony.app/UserModelR\x06parent\x12 \n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"~\n" +
+	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
+	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\"~\n" +
 	"\x16ListUserModelsResponse\x12<\n" +
 	"\vuser_models\x18\x01 \x03(\v2\x1b.velony.ai.api.v1.UserModelR\n" +
 	"userModels\x12&\n" +
@@ -2465,12 +2488,13 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\x18api.velony.app/UserModelR\x04name\"K\n" +
 	"\x13GetUserAgentRequest\x124\n" +
 	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18api.velony.app/UserAgentR\x04name\"\x97\x01\n" +
+	"\x18api.velony.app/UserAgentR\x04name\"\xb4\x01\n" +
 	"\x15ListUserAgentsRequest\x128\n" +
 	"\x06parent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\x12\x18api.velony.app/UserAgentR\x06parent\x12 \n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"~\n" +
+	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
+	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\"~\n" +
 	"\x16ListUserAgentsResponse\x12<\n" +
 	"\vuser_agents\x18\x01 \x03(\v2\x1b.velony.ai.api.v1.UserAgentR\n" +
 	"userAgents\x12&\n" +
