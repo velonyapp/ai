@@ -10,8 +10,6 @@ import (
 type ListUserAgents struct {
 	UserID string
 
-	AgentID *string
-
 	PageSize  int32
 	PageToken string
 }
@@ -45,16 +43,9 @@ func (h *listUserAgentsHandler) Handle(
 ) (ListUserAgentsResult, error) {
 	userID := vo.NewUserID(qry.UserID)
 
-	var filter UserAgentFilter
-	if qry.AgentID != nil {
-		agentID, _ := vo.NewAgentID(*qry.AgentID)
-		filter.AgentID = &agentID
-	}
-
 	userAgents, nextPageToken, err := h.userAgentQuery.List(
 		ctx,
 		userID,
-		filter,
 		qry.PageSize,
 		qry.PageToken,
 	)

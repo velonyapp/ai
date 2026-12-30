@@ -144,68 +144,107 @@ func (q *userAgentQuery) BatchFind(ctx context.Context, userID vo.UserID, userAg
 	return results, nil
 }
 
-type userAgentCursor struct {
-	UserID  string    `json:"user_id"`
-	AgentID *string   `json:"agent_id,omitempty"`
-	Time    time.Time `json:"time"`
-	ID      string    `json:"id"`
-}
-
-func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, filter query.UserAgentFilter, pageSize int32, pageToken string) ([]common.UserAgentResult, string, error) {
-	var filterAgentID *string
-	if filter.AgentID != nil {
-		id := filter.AgentID.String()
-		filterAgentID = &id
+func (q *userAgentQuery) BatchFindByAgentIDs(ctx context.Context, userID vo.UserID, agentIDs []vo.AgentID) (map[vo.AgentID]common.UserAgentResult, error) {
+	results := make(map[vo.AgentID]common.UserAgentResult, len(agentIDs))
+	if len(agentIDs) == 0 {
+		return results, nil
 	}
 
+	placeholders := make([]string, len(agentIDs))
+	args := make([]any, 0, len(agentIDs)+1)
+	args = append(args, userID.String())
+
+	for i, agentID := range agentIDs {
+		placeholders[i] = "?"
+		args = append(args, agentID.String())
+	}
+
+	query := `
+		SELECT
+			id,
+			user_id,
+			agent_id,
+			create_time,
+			update_time
+		FROM user_agents
+		WHERE user_id = ?
+			AND agent_id IN (` + strings.Join(placeholders, ", ") + `)
+	`
+
+	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
+	if err != nil {
+		q.log.ErrorContext(ctx,
+			"failed to batch find user agents by agent ids",
+			slog.Int("agent_count", len(agentIDs)),
+			slog.String("user_id", userID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+	defer rows.Close()
+
+	userAgents := make(map[string]common.UserAgentResult, len(agentIDs))
+	for rows.Next() {
+		userAgent, err := scanQueryUserAgent(rows)
+		if err != nil {
+			q.log.ErrorContext(ctx,
+				"failed to scan user agent during batch find by agent ids",
+				slog.Any("error", err),
+			)
+			return nil, err
+		}
+
+		userAgents[userAgent.AgentID] = userAgent
+	}
+
+	if err := rows.Err(); err != nil {
+		q.log.ErrorContext(ctx,
+			"failed to iterate user agents during batch find by agent ids",
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	for _, agentID := range agentIDs {
+		if userAgent, ok := userAgents[agentID.String()]; ok {
+			results[agentID] = userAgent
+		}
+	}
+
+	return results, nil
+}
+
+type userAgentCursor struct {
+	UserID string    `json:"user_id"`
+	Time   time.Time `json:"time"`
+	ID     string    `json:"id"`
+}
+
+func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize int32, pageToken string) ([]common.UserAgentResult, string, error) {
 	var (
 		rows *sql.Rows
 		err  error
 	)
 	if pageToken == "" {
-		if filter.AgentID == nil {
-			const query = `
-				SELECT
-					id,
-					user_id,
-					agent_id,
-					create_time,
-					update_time
-				FROM user_agents
-				WHERE user_id = ?
-				ORDER BY
-					create_time DESC,
-					id DESC
-				LIMIT ?
-			`
+		const query = `
+			SELECT
+				id,
+				user_id,
+				agent_id,
+				create_time,
+				update_time
+			FROM user_agents
+			WHERE user_id = ?
+			ORDER BY
+				create_time DESC,
+				id DESC
+			LIMIT ?
+		`
 
-			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-				userID.String(),
-				int64(pageSize)+1,
-			)
-		} else {
-			const query = `
-				SELECT
-					id,
-					user_id,
-					agent_id,
-					create_time,
-					update_time
-				FROM user_agents
-				WHERE user_id = ?
-					AND agent_id = ?
-				ORDER BY
-					create_time DESC,
-					id DESC
-				LIMIT ?
-			`
-
-			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-				userID.String(),
-				filter.AgentID.String(),
-				int64(pageSize)+1,
-			)
-		}
+		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+			userID.String(),
+			int64(pageSize)+1,
+		)
 	} else {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
 		if decodeErr != nil {
@@ -215,62 +254,33 @@ func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, filter quer
 		var cursor userAgentCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
 			cursor.UserID != userID.String() ||
-			(cursor.AgentID == nil) != (filterAgentID == nil) ||
-			(cursor.AgentID != nil && *cursor.AgentID != *filterAgentID) ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
 		}
 
-		if filter.AgentID == nil {
-			const query = `
-				SELECT
-					id,
-					user_id,
-					agent_id,
-					create_time,
-					update_time
-				FROM user_agents
-				WHERE user_id = ?
-					AND (create_time, id) < (?, ?)
-				ORDER BY
-					create_time DESC,
-					id DESC
-				LIMIT ?
-			`
+		const query = `
+			SELECT
+				id,
+				user_id,
+				agent_id,
+				create_time,
+				update_time
+			FROM user_agents
+			WHERE user_id = ?
+				AND (create_time, id) < (?, ?)
+			ORDER BY
+				create_time DESC,
+				id DESC
+			LIMIT ?
+		`
 
-			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-				userID.String(),
-				cursor.Time,
-				cursor.ID,
-				int64(pageSize)+1,
-			)
-		} else {
-			const query = `
-				SELECT
-					id,
-					user_id,
-					agent_id,
-					create_time,
-					update_time
-				FROM user_agents
-				WHERE user_id = ?
-					AND agent_id = ?
-					AND (create_time, id) < (?, ?)
-				ORDER BY
-					create_time DESC,
-					id DESC
-				LIMIT ?
-			`
-
-			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-				userID.String(),
-				filter.AgentID.String(),
-				cursor.Time,
-				cursor.ID,
-				int64(pageSize)+1,
-			)
-		}
+		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+			userID.String(),
+			cursor.Time,
+			cursor.ID,
+			int64(pageSize)+1,
+		)
 	}
 	if err != nil {
 		q.log.ErrorContext(ctx,
@@ -287,10 +297,9 @@ func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, filter quer
 	for rows.Next() {
 		if len(userAgents) == int(pageSize) {
 			nextCursor := userAgentCursor{
-				UserID:  userID.String(),
-				AgentID: filterAgentID,
-				Time:    userAgents[len(userAgents)-1].CreateTime,
-				ID:      userAgents[len(userAgents)-1].ID,
+				UserID: userID.String(),
+				Time:   userAgents[len(userAgents)-1].CreateTime,
+				ID:     userAgents[len(userAgents)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)

@@ -152,14 +152,14 @@ service AIService {
     option (google.api.method_signature) = "parent,names";
   }
 
-  // Looks up multiple user models by their resource names.
+  // Looks up multiple user models by their model resource names.
   // Returns only user models that exist, omitting those that are not found.
   // Use `me` as the user ID for the authenticated user.
   rpc LookupUserModels(LookupUserModelsRequest) returns (LookupUserModelsResponse) {
     option (google.api.http) = {
       get: "/v1/{parent=users/*}/models:lookup"
     };
-    option (google.api.method_signature) = "parent,names";
+    option (google.api.method_signature) = "parent,models";
   }
 
   // Adds a model to a user's list.
@@ -208,14 +208,14 @@ service AIService {
     option (google.api.method_signature) = "parent,names";
   }
 
-  // Looks up multiple user agents by their resource names.
+  // Looks up multiple user agents by their agent resource names.
   // Returns only user agents that exist, omitting those that are not found.
   // Use `me` as the user ID for the authenticated user.
   rpc LookupUserAgents(LookupUserAgentsRequest) returns (LookupUserAgentsResponse) {
     option (google.api.http) = {
       get: "/v1/{parent=users/*}/agents:lookup"
     };
-    option (google.api.method_signature) = "parent,names";
+    option (google.api.method_signature) = "parent,agents";
   }
 
   // Adds an agent to a user's list.
@@ -680,13 +680,6 @@ message ListUserModelsRequest {
   string page_token = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
-
-  // An AIP-160 filter expression.
-  // Supported expressions:
-  // - `model = "models/{model}"`
-  string filter = 4 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 }
 
 message ListUserModelsResponse {
@@ -730,7 +723,6 @@ message BatchGetUserModelsResponse {
 
 message LookupUserModelsRequest {
   // The user containing the user models to look up.
-  // All `names` must belong to this user.
   // Use `me` as the user ID for the authenticated user.
   //
   // Format: `users/{user}`
@@ -741,22 +733,22 @@ message LookupUserModelsRequest {
     }
   ];
 
-  // The user models to look up.
-  // A maximum of `100` user models can be looked up in a request.
+  // The models to look up user models for.
+  // A maximum of `100` models can be looked up in a request.
   //
-  // Format: `users/{user}/models/{user_model}`
-  repeated string names = 2 [
+  // Format: `models/{model}`
+  repeated string models = 2 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/UserModel"
+      type: "api.velony.app/Model"
     }
   ];
 }
 
 message LookupUserModelsResponse {
-  // The user models found, keyed by the requested resource names, including aliases.
+  // The user models found, keyed by the requested model resource names.
   // User model values use their canonical resource names.
-  // User models that do not exist are omitted.
+  // Models without a user model are omitted.
   map<string, UserModel> user_models = 1;
 }
 
@@ -828,13 +820,6 @@ message ListUserAgentsRequest {
   string page_token = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
-
-  // An AIP-160 filter expression.
-  // Supported expressions:
-  // - `agent = "agents/{agent}"`
-  string filter = 4 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 }
 
 message ListUserAgentsResponse {
@@ -878,7 +863,6 @@ message BatchGetUserAgentsResponse {
 
 message LookupUserAgentsRequest {
   // The user containing the user agents to look up.
-  // All `names` must belong to this user.
   // Use `me` as the user ID for the authenticated user.
   //
   // Format: `users/{user}`
@@ -889,22 +873,22 @@ message LookupUserAgentsRequest {
     }
   ];
 
-  // The user agents to look up.
-  // A maximum of `100` user agents can be looked up in a request.
+  // The agents to look up user agents for.
+  // A maximum of `100` agents can be looked up in a request.
   //
-  // Format: `users/{user}/agents/{user_agent}`
-  repeated string names = 2 [
+  // Format: `agents/{agent}`
+  repeated string agents = 2 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/UserAgent"
+      type: "api.velony.app/Agent"
     }
   ];
 }
 
 message LookupUserAgentsResponse {
-  // The user agents found, keyed by the requested resource names, including aliases.
+  // The user agents found, keyed by the requested agent resource names.
   // User agent values use their canonical resource names.
-  // User agents that do not exist are omitted.
+  // Agents without a user agent are omitted.
   map<string, UserAgent> user_agents = 1;
 }
 

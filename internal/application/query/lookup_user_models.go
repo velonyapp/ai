@@ -8,8 +8,8 @@ import (
 )
 
 type LookupUserModels struct {
-	UserID       string
-	UserModelIDs []string
+	UserID   string
+	ModelIDs []string
 }
 
 type LookupUserModelsResult struct {
@@ -40,24 +40,24 @@ func (h *lookupUserModelsHandler) Handle(
 ) (LookupUserModelsResult, error) {
 	userID := vo.NewUserID(qry.UserID)
 
-	userModelIDs := make([]vo.UserModelID, len(qry.UserModelIDs))
-	for i, userModelID := range qry.UserModelIDs {
-		userModelIDs[i], _ = vo.NewUserModelID(userModelID)
+	modelIDs := make([]vo.ModelID, len(qry.ModelIDs))
+	for i, modelID := range qry.ModelIDs {
+		modelIDs[i], _ = vo.NewModelID(modelID)
 	}
 
-	userModels, err := h.userModelQuery.BatchFind(ctx, userID, userModelIDs)
+	userModels, err := h.userModelQuery.BatchFindByModelIDs(ctx, userID, modelIDs)
 	if err != nil {
 		return LookupUserModelsResult{}, err
 	}
 
 	userModelResults := make(map[string]common.UserModelResult, len(userModels))
-	for i, userModelID := range userModelIDs {
-		userModel, ok := userModels[userModelID]
+	for i, modelID := range modelIDs {
+		userModel, ok := userModels[modelID]
 		if !ok {
 			continue
 		}
 
-		userModelResults[qry.UserModelIDs[i]] = userModel
+		userModelResults[qry.ModelIDs[i]] = userModel
 	}
 
 	return LookupUserModelsResult{

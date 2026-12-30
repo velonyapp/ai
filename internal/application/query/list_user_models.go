@@ -10,8 +10,6 @@ import (
 type ListUserModels struct {
 	UserID string
 
-	ModelID *string
-
 	PageSize  int32
 	PageToken string
 }
@@ -45,16 +43,9 @@ func (h *listUserModelsHandler) Handle(
 ) (ListUserModelsResult, error) {
 	userID := vo.NewUserID(qry.UserID)
 
-	var filter UserModelFilter
-	if qry.ModelID != nil {
-		modelID, _ := vo.NewModelID(*qry.ModelID)
-		filter.ModelID = &modelID
-	}
-
 	userModels, nextPageToken, err := h.userModelQuery.List(
 		ctx,
 		userID,
-		filter,
 		qry.PageSize,
 		qry.PageToken,
 	)

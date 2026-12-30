@@ -8,8 +8,8 @@ import (
 )
 
 type LookupUserAgents struct {
-	UserID       string
-	UserAgentIDs []string
+	UserID   string
+	AgentIDs []string
 }
 
 type LookupUserAgentsResult struct {
@@ -40,24 +40,24 @@ func (h *lookupUserAgentsHandler) Handle(
 ) (LookupUserAgentsResult, error) {
 	userID := vo.NewUserID(qry.UserID)
 
-	userAgentIDs := make([]vo.UserAgentID, len(qry.UserAgentIDs))
-	for i, userAgentID := range qry.UserAgentIDs {
-		userAgentIDs[i], _ = vo.NewUserAgentID(userAgentID)
+	agentIDs := make([]vo.AgentID, len(qry.AgentIDs))
+	for i, agentID := range qry.AgentIDs {
+		agentIDs[i], _ = vo.NewAgentID(agentID)
 	}
 
-	userAgents, err := h.userAgentQuery.BatchFind(ctx, userID, userAgentIDs)
+	userAgents, err := h.userAgentQuery.BatchFindByAgentIDs(ctx, userID, agentIDs)
 	if err != nil {
 		return LookupUserAgentsResult{}, err
 	}
 
 	userAgentResults := make(map[string]common.UserAgentResult, len(userAgents))
-	for i, userAgentID := range userAgentIDs {
-		userAgent, ok := userAgents[userAgentID]
+	for i, agentID := range agentIDs {
+		userAgent, ok := userAgents[agentID]
 		if !ok {
 			continue
 		}
 
-		userAgentResults[qry.UserAgentIDs[i]] = userAgent
+		userAgentResults[qry.AgentIDs[i]] = userAgent
 	}
 
 	return LookupUserAgentsResult{

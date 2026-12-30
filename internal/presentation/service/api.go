@@ -10,9 +10,7 @@ import (
 	"github.com/velonyapp/ai/internal/application/query"
 
 	kjwt "github.com/go-kratos/kratos/contrib/middleware/jwt/v3"
-	"go.einride.tech/aip/filtering"
 	"go.einride.tech/aip/resourcename"
-	expr "google.golang.org/genproto/googleapis/api/expr/v1alpha1"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -34,37 +32,8 @@ var (
 
 	ErrInvalidUpdateMaskPath = errors.New("invalid update mask path")
 	ErrInvalidPageSize       = errors.New("invalid page size")
-	ErrInvalidFilter         = errors.New("invalid filter")
 	ErrUnauthenticated       = errors.New("unauthenticated")
 	ErrForbidden             = errors.New("unauthorized")
-)
-
-var (
-	userModelFilterDeclarations = mustNewFilterDeclarations(
-		filtering.DeclareIdent("model", filtering.TypeString),
-		filtering.DeclareFunction(
-			filtering.FunctionEquals,
-			filtering.NewFunctionOverload(
-				filtering.FunctionOverloadEqualsString,
-				filtering.TypeBool,
-				filtering.TypeString,
-				filtering.TypeString,
-			),
-		),
-	)
-
-	userAgentFilterDeclarations = mustNewFilterDeclarations(
-		filtering.DeclareIdent("agent", filtering.TypeString),
-		filtering.DeclareFunction(
-			filtering.FunctionEquals,
-			filtering.NewFunctionOverload(
-				filtering.FunctionOverloadEqualsString,
-				filtering.TypeBool,
-				filtering.TypeString,
-				filtering.TypeString,
-			),
-		),
-	)
 )
 
 const (
@@ -689,14 +658,8 @@ func (s *API) ListUserModels(ctx context.Context, req *v1.ListUserModelsRequest)
 	}
 	req.PageSize = min(req.PageSize, userModelMaximumPageSize)
 
-	modelID, err := parseUserModelFilter(req.Filter)
-	if err != nil {
-		return nil, err
-	}
-
 	result, err := query.Send(ctx, s.queryBus, query.ListUserModels{
 		UserID:    userID,
-		ModelID:   modelID,
 		PageSize:  req.PageSize,
 		PageToken: req.PageToken,
 	})
@@ -765,7 +728,7 @@ func (s *API) BatchGetUserModels(ctx context.Context, req *v1.BatchGetUserModels
 }
 
 func (s *API) LookupUserModels(ctx context.Context, req *v1.LookupUserModelsRequest) (*v1.LookupUserModelsResponse, error) {
-	if len(req.Names) > userModelMaximumBatchSize {
+	if len(req.Models) > userModelMaximumBatchSize {
 		return nil, ErrInvalidUserModelBatchSize
 	}
 
@@ -778,39 +741,32 @@ func (s *API) LookupUserModels(ctx context.Context, req *v1.LookupUserModelsRequ
 		return nil, err
 	}
 
-	userModelIDs := make([]string, len(req.Names))
-	for i, name := range req.Names {
-		nameUserID, userModelID, err := parseUserModelName(name)
+	modelIDs := make([]string, len(req.Models))
+	for i, model := range req.Models {
+		modelID, err := parseModelName(model)
 		if err != nil {
 			return nil, err
-		}
-		nameUserID, err = resolveUserID(ctx, nameUserID)
-		if err != nil {
-			return nil, err
-		}
-		if nameUserID != userID {
-			return nil, ErrInvalidUserModelResourceName
 		}
 
-		userModelIDs[i] = userModelID
+		modelIDs[i] = modelID
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupUserModels{
-		UserID:       userID,
-		UserModelIDs: userModelIDs,
+		UserID:   userID,
+		ModelIDs: modelIDs,
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	userModels := make(map[string]*v1.UserModel, len(result.UserModels))
-	for i, name := range req.Names {
-		userModel, ok := result.UserModels[userModelIDs[i]]
+	for i, model := range req.Models {
+		userModel, ok := result.UserModels[modelIDs[i]]
 		if !ok {
 			continue
 		}
 
-		userModels[name] = formatUserModelAPIV1(userModel)
+		userModels[model] = formatUserModelAPIV1(userModel)
 	}
 
 	return &v1.LookupUserModelsResponse{
@@ -917,14 +873,8 @@ func (s *API) ListUserAgents(ctx context.Context, req *v1.ListUserAgentsRequest)
 	}
 	req.PageSize = min(req.PageSize, userAgentMaximumPageSize)
 
-	agentID, err := parseUserAgentFilter(req.Filter)
-	if err != nil {
-		return nil, err
-	}
-
 	result, err := query.Send(ctx, s.queryBus, query.ListUserAgents{
 		UserID:    userID,
-		AgentID:   agentID,
 		PageSize:  req.PageSize,
 		PageToken: req.PageToken,
 	})
@@ -993,7 +943,7 @@ func (s *API) BatchGetUserAgents(ctx context.Context, req *v1.BatchGetUserAgents
 }
 
 func (s *API) LookupUserAgents(ctx context.Context, req *v1.LookupUserAgentsRequest) (*v1.LookupUserAgentsResponse, error) {
-	if len(req.Names) > userAgentMaximumBatchSize {
+	if len(req.Agents) > userAgentMaximumBatchSize {
 		return nil, ErrInvalidUserAgentBatchSize
 	}
 
@@ -1006,39 +956,32 @@ func (s *API) LookupUserAgents(ctx context.Context, req *v1.LookupUserAgentsRequ
 		return nil, err
 	}
 
-	userAgentIDs := make([]string, len(req.Names))
-	for i, name := range req.Names {
-		nameUserID, userAgentID, err := parseUserAgentName(name)
+	agentIDs := make([]string, len(req.Agents))
+	for i, agent := range req.Agents {
+		agentID, err := parseAgentName(agent)
 		if err != nil {
 			return nil, err
-		}
-		nameUserID, err = resolveUserID(ctx, nameUserID)
-		if err != nil {
-			return nil, err
-		}
-		if nameUserID != userID {
-			return nil, ErrInvalidUserAgentResourceName
 		}
 
-		userAgentIDs[i] = userAgentID
+		agentIDs[i] = agentID
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupUserAgents{
-		UserID:       userID,
-		UserAgentIDs: userAgentIDs,
+		UserID:   userID,
+		AgentIDs: agentIDs,
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	userAgents := make(map[string]*v1.UserAgent, len(result.UserAgents))
-	for i, name := range req.Names {
-		userAgent, ok := result.UserAgents[userAgentIDs[i]]
+	for i, agent := range req.Agents {
+		userAgent, ok := result.UserAgents[agentIDs[i]]
 		if !ok {
 			continue
 		}
 
-		userAgents[name] = formatUserAgentAPIV1(userAgent)
+		userAgents[agent] = formatUserAgentAPIV1(userAgent)
 	}
 
 	return &v1.LookupUserAgentsResponse{
@@ -1295,76 +1238,4 @@ func resolveUserID(ctx context.Context, userID string) (string, error) {
 	}
 
 	return parseSubject(ctx)
-}
-
-func mustNewFilterDeclarations(opts ...filtering.DeclarationOption) *filtering.Declarations {
-	declarations, err := filtering.NewDeclarations(opts...)
-	if err != nil {
-		panic(err)
-	}
-
-	return declarations
-}
-
-func parseUserModelFilter(filterString string) (*string, error) {
-	modelName, err := parseEqualityStringFilter(filterString, userModelFilterDeclarations, "model")
-	if err != nil || modelName == nil {
-		return nil, err
-	}
-
-	modelID, err := parseModelName(*modelName)
-	if err != nil {
-		return nil, ErrInvalidFilter
-	}
-
-	return &modelID, nil
-}
-
-func parseUserAgentFilter(filterString string) (*string, error) {
-	agentName, err := parseEqualityStringFilter(filterString, userAgentFilterDeclarations, "agent")
-	if err != nil || agentName == nil {
-		return nil, err
-	}
-
-	agentID, err := parseAgentName(*agentName)
-	if err != nil {
-		return nil, ErrInvalidFilter
-	}
-
-	return &agentID, nil
-}
-
-func parseEqualityStringFilter(filterString string, declarations *filtering.Declarations, field string) (*string, error) {
-	if filterString == "" {
-		return nil, nil
-	}
-
-	filter, err := filtering.ParseFilterString(filterString, declarations)
-	if err != nil {
-		return nil, ErrInvalidFilter
-	}
-	if filter.CheckedExpr == nil {
-		return nil, nil
-	}
-
-	callExpr := filter.CheckedExpr.GetExpr().GetCallExpr()
-	if callExpr == nil || callExpr.GetFunction() != filtering.FunctionEquals || len(callExpr.GetArgs()) != 2 {
-		return nil, ErrInvalidFilter
-	}
-
-	lhs, rhs := callExpr.GetArgs()[0], callExpr.GetArgs()[1]
-	if lhs.GetIdentExpr().GetName() == field {
-		if strVal, ok := rhs.GetConstExpr().GetConstantKind().(*expr.Constant_StringValue); ok {
-			value := strVal.StringValue
-			return &value, nil
-		}
-	}
-	if rhs.GetIdentExpr().GetName() == field {
-		if strVal, ok := lhs.GetConstExpr().GetConstantKind().(*expr.Constant_StringValue); ok {
-			value := strVal.StringValue
-			return &value, nil
-		}
-	}
-
-	return nil, ErrInvalidFilter
 }

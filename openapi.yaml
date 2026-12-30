@@ -315,14 +315,6 @@ paths:
                      All other request parameters must match that call.
                   schema:
                     type: string
-                - name: filter
-                  in: query
-                  description: |-
-                    An AIP-160 filter expression.
-                     Supported expressions:
-                     - `agent = "agents/{agent}"`
-                  schema:
-                    type: string
             responses:
                 "200":
                     description: OK
@@ -505,14 +497,6 @@ paths:
                   description: |-
                     A page token from a previous `ListUserModels` call.
                      All other request parameters must match that call.
-                  schema:
-                    type: string
-                - name: filter
-                  in: query
-                  description: |-
-                    An AIP-160 filter expression.
-                     Supported expressions:
-                     - `model = "models/{model}"`
                   schema:
                     type: string
             responses:
