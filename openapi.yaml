@@ -440,7 +440,7 @@ paths:
             tags:
                 - AIService
             description: |-
-                Looks up multiple user agents by their resource names.
+                Looks up multiple user agents by their agent resource names.
                  Returns only user agents that exist, omitting those that are not found.
                  Use `me` as the user ID for the authenticated user.
             operationId: AIService_LookupUserAgents
@@ -451,13 +451,13 @@ paths:
                   required: true
                   schema:
                     type: string
-                - name: names
+                - name: agents
                   in: query
                   description: |-
-                    The user agents to look up.
-                     A maximum of `100` user agents can be looked up in a request.
+                    The agents to look up user agents for.
+                     A maximum of `100` agents can be looked up in a request.
 
-                     Format: `users/{user}/agents/{user_agent}`
+                     Format: `agents/{agent}`
                   schema:
                     type: array
                     items:
@@ -624,7 +624,7 @@ paths:
             tags:
                 - AIService
             description: |-
-                Looks up multiple user models by their resource names.
+                Looks up multiple user models by their model resource names.
                  Returns only user models that exist, omitting those that are not found.
                  Use `me` as the user ID for the authenticated user.
             operationId: AIService_LookupUserModels
@@ -635,13 +635,13 @@ paths:
                   required: true
                   schema:
                     type: string
-                - name: names
+                - name: models
                   in: query
                   description: |-
-                    The user models to look up.
-                     A maximum of `100` user models can be looked up in a request.
+                    The models to look up user models for.
+                     A maximum of `100` models can be looked up in a request.
 
-                     Format: `users/{user}/models/{user_model}`
+                     Format: `models/{model}`
                   schema:
                     type: array
                     items:
@@ -789,9 +789,9 @@ components:
                     additionalProperties:
                         $ref: '#/components/schemas/velony.ai.api.v1.UserAgent'
                     description: |-
-                        The user agents found, keyed by the requested resource names, including aliases.
+                        The user agents found, keyed by the requested agent resource names.
                          User agent values use their canonical resource names.
-                         User agents that do not exist are omitted.
+                         Agents without a user agent are omitted.
         velony.ai.api.v1.LookupUserModelsResponse:
             type: object
             properties:
@@ -800,9 +800,9 @@ components:
                     additionalProperties:
                         $ref: '#/components/schemas/velony.ai.api.v1.UserModel'
                     description: |-
-                        The user models found, keyed by the requested resource names, including aliases.
+                        The user models found, keyed by the requested model resource names.
                          User model values use their canonical resource names.
-                         User models that do not exist are omitted.
+                         Models without a user model are omitted.
         velony.ai.api.v1.Model:
             required:
                 - displayName

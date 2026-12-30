@@ -1601,16 +1601,15 @@ func (x *BatchGetUserModelsResponse) GetUserModels() []*UserModel {
 type LookupUserModelsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user containing the user models to look up.
-	// All `names` must belong to this user.
 	// Use `me` as the user ID for the authenticated user.
 	//
 	// Format: `users/{user}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The user models to look up.
-	// A maximum of `100` user models can be looked up in a request.
+	// The models to look up user models for.
+	// A maximum of `100` models can be looked up in a request.
 	//
-	// Format: `users/{user}/models/{user_model}`
-	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	// Format: `models/{model}`
+	Models        []string `protobuf:"bytes,2,rep,name=models,proto3" json:"models,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1652,18 +1651,18 @@ func (x *LookupUserModelsRequest) GetParent() string {
 	return ""
 }
 
-func (x *LookupUserModelsRequest) GetNames() []string {
+func (x *LookupUserModelsRequest) GetModels() []string {
 	if x != nil {
-		return x.Names
+		return x.Models
 	}
 	return nil
 }
 
 type LookupUserModelsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user models found, keyed by the requested resource names, including aliases.
+	// The user models found, keyed by the requested model resource names.
 	// User model values use their canonical resource names.
-	// User models that do not exist are omitted.
+	// Models without a user model are omitted.
 	UserModels    map[string]*UserModel `protobuf:"bytes,1,rep,name=user_models,json=userModels,proto3" json:"user_models,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2092,16 +2091,15 @@ func (x *BatchGetUserAgentsResponse) GetUserAgents() []*UserAgent {
 type LookupUserAgentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user containing the user agents to look up.
-	// All `names` must belong to this user.
 	// Use `me` as the user ID for the authenticated user.
 	//
 	// Format: `users/{user}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The user agents to look up.
-	// A maximum of `100` user agents can be looked up in a request.
+	// The agents to look up user agents for.
+	// A maximum of `100` agents can be looked up in a request.
 	//
-	// Format: `users/{user}/agents/{user_agent}`
-	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	// Format: `agents/{agent}`
+	Agents        []string `protobuf:"bytes,2,rep,name=agents,proto3" json:"agents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2143,18 +2141,18 @@ func (x *LookupUserAgentsRequest) GetParent() string {
 	return ""
 }
 
-func (x *LookupUserAgentsRequest) GetNames() []string {
+func (x *LookupUserAgentsRequest) GetAgents() []string {
 	if x != nil {
-		return x.Names
+		return x.Agents
 	}
 	return nil
 }
 
 type LookupUserAgentsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user agents found, keyed by the requested resource names, including aliases.
+	// The user agents found, keyed by the requested agent resource names.
 	// User agent values use their canonical resource names.
-	// User agents that do not exist are omitted.
+	// Agents without a user agent are omitted.
 	UserAgents    map[string]*UserAgent `protobuf:"bytes,1,rep,name=user_agents,json=userAgents,proto3" json:"user_agents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2445,11 +2443,11 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\x18api.velony.app/UserModelR\x05names\"Z\n" +
 	"\x1aBatchGetUserModelsResponse\x12<\n" +
 	"\vuser_models\x18\x01 \x03(\v2\x1b.velony.ai.api.v1.UserModelR\n" +
-	"userModels\"\x8b\x01\n" +
+	"userModels\"\x89\x01\n" +
 	"\x17LookupUserModelsRequest\x128\n" +
-	"\x06parent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\x12\x18api.velony.app/UserModelR\x06parent\x126\n" +
-	"\x05names\x18\x02 \x03(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18api.velony.app/UserModelR\x05names\"\xd3\x01\n" +
+	"\x06parent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\x12\x18api.velony.app/UserModelR\x06parent\x124\n" +
+	"\x06models\x18\x02 \x03(\tB\x1c\xe0A\x02\xfaA\x16\n" +
+	"\x14api.velony.app/ModelR\x06models\"\xd3\x01\n" +
 	"\x18LookupUserModelsResponse\x12[\n" +
 	"\vuser_models\x18\x01 \x03(\v2:.velony.ai.api.v1.LookupUserModelsResponse.UserModelsEntryR\n" +
 	"userModels\x1aZ\n" +
@@ -2481,11 +2479,11 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\x18api.velony.app/UserAgentR\x05names\"Z\n" +
 	"\x1aBatchGetUserAgentsResponse\x12<\n" +
 	"\vuser_agents\x18\x01 \x03(\v2\x1b.velony.ai.api.v1.UserAgentR\n" +
-	"userAgents\"\x8b\x01\n" +
+	"userAgents\"\x89\x01\n" +
 	"\x17LookupUserAgentsRequest\x128\n" +
-	"\x06parent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\x12\x18api.velony.app/UserAgentR\x06parent\x126\n" +
-	"\x05names\x18\x02 \x03(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18api.velony.app/UserAgentR\x05names\"\xd3\x01\n" +
+	"\x06parent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\x12\x18api.velony.app/UserAgentR\x06parent\x124\n" +
+	"\x06agents\x18\x02 \x03(\tB\x1c\xe0A\x02\xfaA\x16\n" +
+	"\x14api.velony.app/AgentR\x06agents\"\xd3\x01\n" +
 	"\x18LookupUserAgentsResponse\x12[\n" +
 	"\vuser_agents\x18\x01 \x03(\v2:.velony.ai.api.v1.LookupUserAgentsResponse.UserAgentsEntryR\n" +
 	"userAgents\x1aZ\n" +
@@ -2498,7 +2496,7 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"user_agent\x18\x02 \x01(\v2\x1b.velony.ai.api.v1.UserAgentB\x03\xe0A\x02R\tuserAgent\"N\n" +
 	"\x16DeleteUserAgentRequest\x124\n" +
 	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18api.velony.app/UserAgentR\x04name2\x86\x1a\n" +
+	"\x18api.velony.app/UserAgentR\x04name2\x88\x1a\n" +
 	"\tAIService\x12j\n" +
 	"\bGetModel\x12!.velony.ai.api.v1.GetModelRequest\x1a\x17.velony.ai.api.v1.Model\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/{name=models/*}\x12\x88\x01\n" +
 	"\x0eBatchGetModels\x12'.velony.ai.api.v1.BatchGetModelsRequest\x1a(.velony.ai.api.v1.BatchGetModelsResponse\"#\xdaA\x05names\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/models:batchGet\x12\x80\x01\n" +
@@ -2516,15 +2514,15 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\vDeleteAgent\x12$.velony.ai.api.v1.DeleteAgentRequest\x1a\x16.google.protobuf.Empty\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15*\x13/v1/{name=agents/*}\x12~\n" +
 	"\fGetUserModel\x12%.velony.ai.api.v1.GetUserModelRequest\x1a\x1b.velony.ai.api.v1.UserModel\"*\xdaA\x04name\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{name=users/*/models/*}\x12\x91\x01\n" +
 	"\x0eListUserModels\x12'.velony.ai.api.v1.ListUserModelsRequest\x1a(.velony.ai.api.v1.ListUserModelsResponse\",\xdaA\x06parent\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{parent=users/*}/models\x12\xac\x01\n" +
-	"\x12BatchGetUserModels\x12+.velony.ai.api.v1.BatchGetUserModelsRequest\x1a,.velony.ai.api.v1.BatchGetUserModelsResponse\";\xdaA\fparent,names\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=users/*}/models:batchGet\x12\xa4\x01\n" +
-	"\x10LookupUserModels\x12).velony.ai.api.v1.LookupUserModelsRequest\x1a*.velony.ai.api.v1.LookupUserModelsResponse\"9\xdaA\fparent,names\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=users/*}/models:lookup\x12\x9d\x01\n" +
+	"\x12BatchGetUserModels\x12+.velony.ai.api.v1.BatchGetUserModelsRequest\x1a,.velony.ai.api.v1.BatchGetUserModelsResponse\";\xdaA\fparent,names\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=users/*}/models:batchGet\x12\xa5\x01\n" +
+	"\x10LookupUserModels\x12).velony.ai.api.v1.LookupUserModelsRequest\x1a*.velony.ai.api.v1.LookupUserModelsResponse\":\xdaA\rparent,models\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=users/*}/models:lookup\x12\x9d\x01\n" +
 	"\x0fCreateUserModel\x12(.velony.ai.api.v1.CreateUserModelRequest\x1a\x1b.velony.ai.api.v1.UserModel\"C\xdaA\x11parent,user_model\x82\xd3\xe4\x93\x02):\n" +
 	"user_model\"\x1b/v1/{parent=users/*}/models\x12\x7f\n" +
 	"\x0fDeleteUserModel\x12(.velony.ai.api.v1.DeleteUserModelRequest\x1a\x16.google.protobuf.Empty\"*\xdaA\x04name\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/{name=users/*/models/*}\x12~\n" +
 	"\fGetUserAgent\x12%.velony.ai.api.v1.GetUserAgentRequest\x1a\x1b.velony.ai.api.v1.UserAgent\"*\xdaA\x04name\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{name=users/*/agents/*}\x12\x91\x01\n" +
 	"\x0eListUserAgents\x12'.velony.ai.api.v1.ListUserAgentsRequest\x1a(.velony.ai.api.v1.ListUserAgentsResponse\",\xdaA\x06parent\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{parent=users/*}/agents\x12\xac\x01\n" +
-	"\x12BatchGetUserAgents\x12+.velony.ai.api.v1.BatchGetUserAgentsRequest\x1a,.velony.ai.api.v1.BatchGetUserAgentsResponse\";\xdaA\fparent,names\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=users/*}/agents:batchGet\x12\xa4\x01\n" +
-	"\x10LookupUserAgents\x12).velony.ai.api.v1.LookupUserAgentsRequest\x1a*.velony.ai.api.v1.LookupUserAgentsResponse\"9\xdaA\fparent,names\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=users/*}/agents:lookup\x12\x9d\x01\n" +
+	"\x12BatchGetUserAgents\x12+.velony.ai.api.v1.BatchGetUserAgentsRequest\x1a,.velony.ai.api.v1.BatchGetUserAgentsResponse\";\xdaA\fparent,names\x82\xd3\xe4\x93\x02&\x12$/v1/{parent=users/*}/agents:batchGet\x12\xa5\x01\n" +
+	"\x10LookupUserAgents\x12).velony.ai.api.v1.LookupUserAgentsRequest\x1a*.velony.ai.api.v1.LookupUserAgentsResponse\":\xdaA\rparent,agents\x82\xd3\xe4\x93\x02$\x12\"/v1/{parent=users/*}/agents:lookup\x12\x9d\x01\n" +
 	"\x0fCreateUserAgent\x12(.velony.ai.api.v1.CreateUserAgentRequest\x1a\x1b.velony.ai.api.v1.UserAgent\"C\xdaA\x11parent,user_agent\x82\xd3\xe4\x93\x02):\n" +
 	"user_agent\"\x1b/v1/{parent=users/*}/agents\x12\x7f\n" +
 	"\x0fDeleteUserAgent\x12(.velony.ai.api.v1.DeleteUserAgentRequest\x1a\x16.google.protobuf.Empty\"*\xdaA\x04name\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/{name=users/*/agents/*}\x1a\x11\xcaA\x0eapi.velony.appB]\xeaA0\n" +

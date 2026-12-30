@@ -87,7 +87,7 @@ type AIServiceClient interface {
 	// Retrieves multiple user models by their resource names.
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserModels(ctx context.Context, in *BatchGetUserModelsRequest, opts ...grpc.CallOption) (*BatchGetUserModelsResponse, error)
-	// Looks up multiple user models by their resource names.
+	// Looks up multiple user models by their model resource names.
 	// Returns only user models that exist, omitting those that are not found.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserModels(ctx context.Context, in *LookupUserModelsRequest, opts ...grpc.CallOption) (*LookupUserModelsResponse, error)
@@ -106,7 +106,7 @@ type AIServiceClient interface {
 	// Retrieves multiple user agents by their resource names.
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserAgents(ctx context.Context, in *BatchGetUserAgentsRequest, opts ...grpc.CallOption) (*BatchGetUserAgentsResponse, error)
-	// Looks up multiple user agents by their resource names.
+	// Looks up multiple user agents by their agent resource names.
 	// Returns only user agents that exist, omitting those that are not found.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserAgents(ctx context.Context, in *LookupUserAgentsRequest, opts ...grpc.CallOption) (*LookupUserAgentsResponse, error)
@@ -407,7 +407,7 @@ type AIServiceServer interface {
 	// Retrieves multiple user models by their resource names.
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserModels(context.Context, *BatchGetUserModelsRequest) (*BatchGetUserModelsResponse, error)
-	// Looks up multiple user models by their resource names.
+	// Looks up multiple user models by their model resource names.
 	// Returns only user models that exist, omitting those that are not found.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserModels(context.Context, *LookupUserModelsRequest) (*LookupUserModelsResponse, error)
@@ -426,7 +426,7 @@ type AIServiceServer interface {
 	// Retrieves multiple user agents by their resource names.
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserAgents(context.Context, *BatchGetUserAgentsRequest) (*BatchGetUserAgentsResponse, error)
-	// Looks up multiple user agents by their resource names.
+	// Looks up multiple user agents by their agent resource names.
 	// Returns only user agents that exist, omitting those that are not found.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserAgents(context.Context, *LookupUserAgentsRequest) (*LookupUserAgentsResponse, error)
