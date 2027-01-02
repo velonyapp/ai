@@ -30,6 +30,7 @@ func (h *AgentUpdatedHandler) Execute(ctx context.Context, domainEvent event.Age
 		domainEvent.Description().String(),
 		domainEvent.InternalSystemPrompt().String(),
 		domainEvent.ExternalSystemPrompt().String(),
+		domainEvent.Visibility().String(),
 		domainEvent.Version(),
 	)
 

@@ -29,8 +29,9 @@ type AgentUpdatedPayload struct {
 	Description          string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	InternalSystemPrompt string                 `protobuf:"bytes,4,opt,name=internal_system_prompt,json=internalSystemPrompt,proto3" json:"internal_system_prompt,omitempty"`
 	ExternalSystemPrompt string                 `protobuf:"bytes,5,opt,name=external_system_prompt,json=externalSystemPrompt,proto3" json:"external_system_prompt,omitempty"`
-	UpdateTime           *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	Version              uint32                 `protobuf:"varint,7,opt,name=version,proto3" json:"version,omitempty"`
+	Visibility           string                 `protobuf:"bytes,6,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	UpdateTime           *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	Version              uint32                 `protobuf:"varint,8,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -100,6 +101,13 @@ func (x *AgentUpdatedPayload) GetExternalSystemPrompt() string {
 	return ""
 }
 
+func (x *AgentUpdatedPayload) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
 func (x *AgentUpdatedPayload) GetUpdateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.UpdateTime
@@ -118,16 +126,19 @@ var File_velony_ai_event_v1_agent_updated_proto protoreflect.FileDescriptor
 
 const file_velony_ai_event_v1_agent_updated_proto_rawDesc = "" +
 	"\n" +
-	"&velony/ai/event/v1/agent_updated.proto\x12\x12velony.ai.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xab\x02\n" +
+	"&velony/ai/event/v1/agent_updated.proto\x12\x12velony.ai.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\x02\n" +
 	"\x13AgentUpdatedPayload\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x14\n" +
 	"\x05alias\x18\x02 \x01(\tR\x05alias\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x124\n" +
 	"\x16internal_system_prompt\x18\x04 \x01(\tR\x14internalSystemPrompt\x124\n" +
-	"\x16external_system_prompt\x18\x05 \x01(\tR\x14externalSystemPrompt\x12;\n" +
-	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"\x16external_system_prompt\x18\x05 \x01(\tR\x14externalSystemPrompt\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\x06 \x01(\tR\n" +
+	"visibility\x12;\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x18\n" +
-	"\aversion\x18\a \x01(\rR\aversionB.Z,github.com/velonyapp/ai/gen/event/v1;eventv1b\x06proto3"
+	"\aversion\x18\b \x01(\rR\aversionB.Z,github.com/velonyapp/ai/gen/event/v1;eventv1b\x06proto3"
 
 var (
 	file_velony_ai_event_v1_agent_updated_proto_rawDescOnce sync.Once

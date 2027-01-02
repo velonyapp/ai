@@ -34,7 +34,7 @@ type queryAgentScanner interface {
 	Scan(dest ...any) error
 }
 
-func (q *agentQuery) Find(ctx context.Context, agentID vo.AgentID) (*common.AgentResult, error) {
+func (q *agentQuery) Find(ctx context.Context, agentID vo.AgentID, scope query.AgentScope) (*common.AgentResult, error) {
 	const query = `
 		SELECT
 			id,
@@ -42,17 +42,21 @@ func (q *agentQuery) Find(ctx context.Context, agentID vo.AgentID) (*common.Agen
 			alias,
 			description,
 			internal_system_prompt,
-			internal_system_prompt_visibility,
 			external_system_prompt,
-			external_system_prompt_visibility,
+			visibility,
 			create_time,
 			update_time
 		FROM agents
 		WHERE id = ?
+			AND (visibility = ? OR user_id = ?)
 		LIMIT 1
 	`
 
-	row := executor(ctx, q.db).QueryRowContext(ctx, query, agentID.String())
+	row := executor(ctx, q.db).QueryRowContext(ctx, query,
+		agentID.String(),
+		visibilityPublic,
+		scope.UserID.String(),
+	)
 
 	agent, err := scanQueryAgent(row)
 	if err != nil {
@@ -71,19 +75,21 @@ func (q *agentQuery) Find(ctx context.Context, agentID vo.AgentID) (*common.Agen
 	return &agent, nil
 }
 
-func (q *agentQuery) BatchFind(ctx context.Context, agentIDs []vo.AgentID) (map[vo.AgentID]common.AgentResult, error) {
+func (q *agentQuery) BatchFind(ctx context.Context, agentIDs []vo.AgentID, scope query.AgentScope) (map[vo.AgentID]common.AgentResult, error) {
 	results := make(map[vo.AgentID]common.AgentResult, len(agentIDs))
 	if len(agentIDs) == 0 {
 		return results, nil
 	}
 
 	placeholders := make([]string, len(agentIDs))
-	args := make([]any, len(agentIDs))
+	args := make([]any, 0, len(agentIDs)+2)
 
 	for i, agentID := range agentIDs {
 		placeholders[i] = "?"
-		args[i] = agentID.String()
+		args = append(args, agentID.String())
 	}
+
+	args = append(args, visibilityPublic, scope.UserID.String())
 
 	query := `
 		SELECT
@@ -92,13 +98,13 @@ func (q *agentQuery) BatchFind(ctx context.Context, agentIDs []vo.AgentID) (map[
 			alias,
 			description,
 			internal_system_prompt,
-			internal_system_prompt_visibility,
 			external_system_prompt,
-			external_system_prompt_visibility,
+			visibility,
 			create_time,
 			update_time
 		FROM agents
 		WHERE id IN (` + strings.Join(placeholders, ", ") + `)
+			AND (visibility = ? OR user_id = ?)
 	`
 
 	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
@@ -145,16 +151,15 @@ func (q *agentQuery) BatchFind(ctx context.Context, agentIDs []vo.AgentID) (map[
 
 func scanQueryAgent(scanner queryAgentScanner) (common.AgentResult, error) {
 	var (
-		id                                string
-		userID                            string
-		alias                             string
-		description                       string
-		internalSystemPrompt              string
-		internalSystemPromptVisibilityRaw uint8
-		externalSystemPrompt              string
-		externalSystemPromptVisibilityRaw uint8
-		createTime                        time.Time
-		updateTime                        time.Time
+		id                   string
+		userID               string
+		alias                string
+		description          string
+		internalSystemPrompt string
+		externalSystemPrompt string
+		visibilityRaw        uint8
+		createTime           time.Time
+		updateTime           time.Time
 	)
 
 	if err := scanner.Scan(
@@ -163,9 +168,8 @@ func scanQueryAgent(scanner queryAgentScanner) (common.AgentResult, error) {
 		&alias,
 		&description,
 		&internalSystemPrompt,
-		&internalSystemPromptVisibilityRaw,
 		&externalSystemPrompt,
-		&externalSystemPromptVisibilityRaw,
+		&visibilityRaw,
 		&createTime,
 		&updateTime,
 	); err != nil {
@@ -173,15 +177,14 @@ func scanQueryAgent(scanner queryAgentScanner) (common.AgentResult, error) {
 	}
 
 	return common.AgentResult{
-		ID:                             id,
-		UserID:                         userID,
-		Alias:                          alias,
-		Description:                    description,
-		InternalSystemPrompt:           &internalSystemPrompt,
-		InternalSystemPromptVisibility: parseAgentPromptVisibility(internalSystemPromptVisibilityRaw),
-		ExternalSystemPrompt:           &externalSystemPrompt,
-		ExternalSystemPromptVisibility: parseAgentPromptVisibility(externalSystemPromptVisibilityRaw),
-		CreateTime:                     createTime,
-		UpdateTime:                     updateTime,
+		ID:                   id,
+		UserID:               userID,
+		Alias:                alias,
+		Description:          description,
+		InternalSystemPrompt: internalSystemPrompt,
+		ExternalSystemPrompt: externalSystemPrompt,
+		Visibility:           parseVisibility(visibilityRaw),
+		CreateTime:           createTime,
+		UpdateTime:           updateTime,
 	}, nil
 }

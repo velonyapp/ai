@@ -13,17 +13,16 @@ var (
 )
 
 type Agent struct {
-	id                             vo.AgentID
-	userID                         vo.UserID
-	alias                          vo.Alias
-	description                    vo.Description
-	internalSystemPrompt           vo.SystemPrompt
-	internalSystemPromptVisibility vo.PromptVisibility
-	externalSystemPrompt           vo.SystemPrompt
-	externalSystemPromptVisibility vo.PromptVisibility
-	createTime                     time.Time
-	updateTime                     time.Time
-	deleteTime                     *time.Time
+	id                   vo.AgentID
+	userID               vo.UserID
+	alias                vo.Alias
+	description          vo.Description
+	internalSystemPrompt vo.SystemPrompt
+	externalSystemPrompt vo.SystemPrompt
+	visibility           vo.Visibility
+	createTime           time.Time
+	updateTime           time.Time
+	deleteTime           *time.Time
 
 	domainEvents []event.DomainEvent
 
@@ -37,22 +36,20 @@ func NewAgent(
 	alias vo.Alias,
 	description vo.Description,
 	internalSystemPrompt vo.SystemPrompt,
-	internalSystemPromptVisibility vo.PromptVisibility,
 	externalSystemPrompt vo.SystemPrompt,
-	externalSystemPromptVisibility vo.PromptVisibility,
+	visibility vo.Visibility,
 	now time.Time,
 ) *Agent {
 	a := &Agent{
-		id:                             vo.GenerateAgentID(),
-		userID:                         userID,
-		alias:                          alias,
-		description:                    description,
-		internalSystemPrompt:           internalSystemPrompt,
-		internalSystemPromptVisibility: internalSystemPromptVisibility,
-		externalSystemPrompt:           externalSystemPrompt,
-		externalSystemPromptVisibility: externalSystemPromptVisibility,
-		createTime:                     now,
-		updateTime:                     now,
+		id:                   vo.GenerateAgentID(),
+		userID:               userID,
+		alias:                alias,
+		description:          description,
+		internalSystemPrompt: internalSystemPrompt,
+		externalSystemPrompt: externalSystemPrompt,
+		visibility:           visibility,
+		createTime:           now,
+		updateTime:           now,
 
 		version: 0,
 		isNew:   true,
@@ -67,6 +64,7 @@ func NewAgent(
 			a.description,
 			a.internalSystemPrompt,
 			a.externalSystemPrompt,
+			a.visibility,
 			a.createTime,
 			a.version,
 		),
@@ -81,26 +79,24 @@ func ReconstituteAgent(
 	alias vo.Alias,
 	description vo.Description,
 	internalSystemPrompt vo.SystemPrompt,
-	internalSystemPromptVisibility vo.PromptVisibility,
 	externalSystemPrompt vo.SystemPrompt,
-	externalSystemPromptVisibility vo.PromptVisibility,
+	visibility vo.Visibility,
 	createTime time.Time,
 	updateTime time.Time,
 	deleteTime *time.Time,
 	version uint32,
 ) *Agent {
 	a := &Agent{
-		id:                             id,
-		userID:                         userID,
-		alias:                          alias,
-		description:                    description,
-		internalSystemPrompt:           internalSystemPrompt,
-		internalSystemPromptVisibility: internalSystemPromptVisibility,
-		externalSystemPrompt:           externalSystemPrompt,
-		externalSystemPromptVisibility: externalSystemPromptVisibility,
-		createTime:                     createTime,
-		updateTime:                     updateTime,
-		version:                        version,
+		id:                   id,
+		userID:               userID,
+		alias:                alias,
+		description:          description,
+		internalSystemPrompt: internalSystemPrompt,
+		externalSystemPrompt: externalSystemPrompt,
+		visibility:           visibility,
+		createTime:           createTime,
+		updateTime:           updateTime,
+		version:              version,
 	}
 	if deleteTime != nil {
 		value := *deleteTime
@@ -130,16 +126,12 @@ func (a *Agent) InternalSystemPrompt() vo.SystemPrompt {
 	return a.internalSystemPrompt
 }
 
-func (a *Agent) InternalSystemPromptVisibility() vo.PromptVisibility {
-	return a.internalSystemPromptVisibility
-}
-
 func (a *Agent) ExternalSystemPrompt() vo.SystemPrompt {
 	return a.externalSystemPrompt
 }
 
-func (a *Agent) ExternalSystemPromptVisibility() vo.PromptVisibility {
-	return a.externalSystemPromptVisibility
+func (a *Agent) Visibility() vo.Visibility {
+	return a.visibility
 }
 
 func (a *Agent) CreateTime() time.Time {
@@ -217,22 +209,6 @@ func (a *Agent) ChangeInternalSystemPrompt(newPrompt vo.SystemPrompt, now time.T
 	return nil
 }
 
-func (a *Agent) ChangeInternalSystemPromptVisibility(newVisibility vo.PromptVisibility, now time.Time) error {
-	if a.IsDeleted() {
-		return ErrAgentDeleted
-	}
-	if newVisibility.Equal(a.internalSystemPromptVisibility) {
-		return nil
-	}
-
-	a.internalSystemPromptVisibility = newVisibility
-	a.updateTime = now
-
-	a.markDirty()
-
-	return nil
-}
-
 func (a *Agent) ChangeExternalSystemPrompt(newPrompt vo.SystemPrompt, now time.Time) error {
 	if a.IsDeleted() {
 		return ErrAgentDeleted
@@ -251,18 +227,20 @@ func (a *Agent) ChangeExternalSystemPrompt(newPrompt vo.SystemPrompt, now time.T
 	return nil
 }
 
-func (a *Agent) ChangeExternalSystemPromptVisibility(newVisibility vo.PromptVisibility, now time.Time) error {
+func (a *Agent) ChangeVisibility(newVisibility vo.Visibility, now time.Time) error {
 	if a.IsDeleted() {
 		return ErrAgentDeleted
 	}
-	if newVisibility.Equal(a.externalSystemPromptVisibility) {
+	if newVisibility.Equal(a.visibility) {
 		return nil
 	}
 
-	a.externalSystemPromptVisibility = newVisibility
+	a.visibility = newVisibility
 	a.updateTime = now
 
 	a.markDirty()
+
+	a.recordUpdatedEvent()
 
 	return nil
 }
@@ -294,6 +272,7 @@ func (a *Agent) recordUpdatedEvent() {
 		a.description,
 		a.internalSystemPrompt,
 		a.externalSystemPrompt,
+		a.visibility,
 		a.updateTime,
 		a.version,
 	)

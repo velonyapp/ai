@@ -31,8 +31,9 @@ type ModelUpdatedPayload struct {
 	BaseUrl       string                 `protobuf:"bytes,5,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
 	BaseModel     string                 `protobuf:"bytes,6,opt,name=base_model,json=baseModel,proto3" json:"base_model,omitempty"`
 	ApiKeySet     bool                   `protobuf:"varint,7,opt,name=api_key_set,json=apiKeySet,proto3" json:"api_key_set,omitempty"`
-	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	Version       uint32                 `protobuf:"varint,9,opt,name=version,proto3" json:"version,omitempty"`
+	Visibility    string                 `protobuf:"bytes,8,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	Version       uint32                 `protobuf:"varint,10,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -116,6 +117,13 @@ func (x *ModelUpdatedPayload) GetApiKeySet() bool {
 	return false
 }
 
+func (x *ModelUpdatedPayload) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
 func (x *ModelUpdatedPayload) GetUpdateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.UpdateTime
@@ -134,7 +142,7 @@ var File_velony_ai_event_v1_model_updated_proto protoreflect.FileDescriptor
 
 const file_velony_ai_event_v1_model_updated_proto_rawDesc = "" +
 	"\n" +
-	"&velony/ai/event/v1/model_updated.proto\x12\x12velony.ai.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x02\n" +
+	"&velony/ai/event/v1/model_updated.proto\x12\x12velony.ai.event.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe2\x02\n" +
 	"\x13ModelUpdatedPayload\x12\x19\n" +
 	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12 \n" +
@@ -143,10 +151,14 @@ const file_velony_ai_event_v1_model_updated_proto_rawDesc = "" +
 	"\bbase_url\x18\x05 \x01(\tR\abaseUrl\x12\x1d\n" +
 	"\n" +
 	"base_model\x18\x06 \x01(\tR\tbaseModel\x12\x1e\n" +
-	"\vapi_key_set\x18\a \x01(\bR\tapiKeySet\x12;\n" +
-	"\vupdate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"\vapi_key_set\x18\a \x01(\bR\tapiKeySet\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\b \x01(\tR\n" +
+	"visibility\x12;\n" +
+	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x18\n" +
-	"\aversion\x18\t \x01(\rR\aversionB.Z,github.com/velonyapp/ai/gen/event/v1;eventv1b\x06proto3"
+	"\aversion\x18\n" +
+	" \x01(\rR\aversionB.Z,github.com/velonyapp/ai/gen/event/v1;eventv1b\x06proto3"
 
 var (
 	file_velony_ai_event_v1_model_updated_proto_rawDescOnce sync.Once

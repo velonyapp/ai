@@ -12,6 +12,7 @@ type AgentCreated struct {
 	description          string
 	internalSystemPrompt string
 	externalSystemPrompt string
+	visibility           string
 	version              uint32
 }
 
@@ -23,6 +24,7 @@ func NewAgentCreated(
 	description string,
 	internalSystemPrompt string,
 	externalSystemPrompt string,
+	visibility string,
 	version uint32,
 ) AgentCreated {
 	return AgentCreated{
@@ -33,6 +35,7 @@ func NewAgentCreated(
 		description:          description,
 		internalSystemPrompt: internalSystemPrompt,
 		externalSystemPrompt: externalSystemPrompt,
+		visibility:           visibility,
 		version:              version,
 	}
 }
@@ -63,6 +66,10 @@ func (e AgentCreated) InternalSystemPrompt() string {
 
 func (e AgentCreated) ExternalSystemPrompt() string {
 	return e.externalSystemPrompt
+}
+
+func (e AgentCreated) Visibility() string {
+	return e.visibility
 }
 
 func (e AgentCreated) Version() uint32 {

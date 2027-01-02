@@ -91,17 +91,17 @@ type AIServiceHTTPServer interface {
 	// Use `me` as the user ID for the authenticated user.
 	ListUserModels(context.Context, *ListUserModelsRequest) (*ListUserModelsResponse, error)
 	// LookupAgents Looks up multiple agents by their resource names.
-	// Returns only agents that exist, omitting those that are not found.
+	// Returns only agents that exist and are accessible to the current user.
 	LookupAgents(context.Context, *LookupAgentsRequest) (*LookupAgentsResponse, error)
 	// LookupModels Looks up multiple models by their resource names.
-	// Returns only models that exist, omitting those that are not found.
+	// Returns only models that exist and are accessible to the current user.
 	LookupModels(context.Context, *LookupModelsRequest) (*LookupModelsResponse, error)
 	// LookupUserAgents Looks up multiple user agents by their agent resource names.
-	// Returns only user agents that exist, omitting those that are not found.
+	// Returns only user agents that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserAgents(context.Context, *LookupUserAgentsRequest) (*LookupUserAgentsResponse, error)
 	// LookupUserModels Looks up multiple user models by their model resource names.
-	// Returns only user models that exist, omitting those that are not found.
+	// Returns only user models that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserModels(context.Context, *LookupUserModelsRequest) (*LookupUserModelsResponse, error)
 	// UpdateAgent Updates an agent.
@@ -714,17 +714,17 @@ type AIServiceHTTPClient interface {
 	// Use `me` as the user ID for the authenticated user.
 	ListUserModels(ctx context.Context, req *ListUserModelsRequest, opts ...http.CallOption) (rsp *ListUserModelsResponse, err error)
 	// LookupAgents Looks up multiple agents by their resource names.
-	// Returns only agents that exist, omitting those that are not found.
+	// Returns only agents that exist and are accessible to the current user.
 	LookupAgents(ctx context.Context, req *LookupAgentsRequest, opts ...http.CallOption) (rsp *LookupAgentsResponse, err error)
 	// LookupModels Looks up multiple models by their resource names.
-	// Returns only models that exist, omitting those that are not found.
+	// Returns only models that exist and are accessible to the current user.
 	LookupModels(ctx context.Context, req *LookupModelsRequest, opts ...http.CallOption) (rsp *LookupModelsResponse, err error)
 	// LookupUserAgents Looks up multiple user agents by their agent resource names.
-	// Returns only user agents that exist, omitting those that are not found.
+	// Returns only user agents that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserAgents(ctx context.Context, req *LookupUserAgentsRequest, opts ...http.CallOption) (rsp *LookupUserAgentsResponse, err error)
 	// LookupUserModels Looks up multiple user models by their model resource names.
-	// Returns only user models that exist, omitting those that are not found.
+	// Returns only user models that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserModels(ctx context.Context, req *LookupUserModelsRequest, opts ...http.CallOption) (rsp *LookupUserModelsResponse, err error)
 	// UpdateAgent Updates an agent.
@@ -1062,7 +1062,7 @@ func (c *AIServiceHTTPClientImpl) ListUserModels(ctx context.Context, in *ListUs
 }
 
 // LookupAgents Looks up multiple agents by their resource names.
-// Returns only agents that exist, omitting those that are not found.
+// Returns only agents that exist and are accessible to the current user.
 func (c *AIServiceHTTPClientImpl) LookupAgents(ctx context.Context, in *LookupAgentsRequest, opts ...http.CallOption) (*LookupAgentsResponse, error) {
 	var out LookupAgentsResponse
 	pattern := "/v1/agents:lookup"
@@ -1080,7 +1080,7 @@ func (c *AIServiceHTTPClientImpl) LookupAgents(ctx context.Context, in *LookupAg
 }
 
 // LookupModels Looks up multiple models by their resource names.
-// Returns only models that exist, omitting those that are not found.
+// Returns only models that exist and are accessible to the current user.
 func (c *AIServiceHTTPClientImpl) LookupModels(ctx context.Context, in *LookupModelsRequest, opts ...http.CallOption) (*LookupModelsResponse, error) {
 	var out LookupModelsResponse
 	pattern := "/v1/models:lookup"
@@ -1098,7 +1098,7 @@ func (c *AIServiceHTTPClientImpl) LookupModels(ctx context.Context, in *LookupMo
 }
 
 // LookupUserAgents Looks up multiple user agents by their agent resource names.
-// Returns only user agents that exist, omitting those that are not found.
+// Returns only user agents that exist and are accessible to the current user.
 // Use `me` as the user ID for the authenticated user.
 func (c *AIServiceHTTPClientImpl) LookupUserAgents(ctx context.Context, in *LookupUserAgentsRequest, opts ...http.CallOption) (*LookupUserAgentsResponse, error) {
 	var out LookupUserAgentsResponse
@@ -1117,7 +1117,7 @@ func (c *AIServiceHTTPClientImpl) LookupUserAgents(ctx context.Context, in *Look
 }
 
 // LookupUserModels Looks up multiple user models by their model resource names.
-// Returns only user models that exist, omitting those that are not found.
+// Returns only user models that exist and are accessible to the current user.
 // Use `me` as the user ID for the authenticated user.
 func (c *AIServiceHTTPClientImpl) LookupUserModels(ctx context.Context, in *LookupUserModelsRequest, opts ...http.CallOption) (*LookupUserModelsResponse, error) {
 	var out LookupUserModelsResponse

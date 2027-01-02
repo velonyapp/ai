@@ -45,9 +45,8 @@ func (r *agentRepo) FindByID(ctx context.Context, agentID vo.AgentID) (*entity.A
 			alias,
 			description,
 			internal_system_prompt,
-			internal_system_prompt_visibility,
 			external_system_prompt,
-			external_system_prompt_visibility,
+			visibility,
 			create_time,
 			update_time,
 			version
@@ -106,14 +105,13 @@ func (r *agentRepo) Save(ctx context.Context, agent *entity.Agent) error {
 					alias,
 					description,
 					internal_system_prompt,
-					internal_system_prompt_visibility,
 					external_system_prompt,
-					external_system_prompt_visibility,
+					visibility,
 					create_time,
 					update_time,
 					version
 				)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`
 
 			if _, err := executor(ctx, r.db).ExecContext(ctx, query,
@@ -122,9 +120,8 @@ func (r *agentRepo) Save(ctx context.Context, agent *entity.Agent) error {
 				agent.Alias().String(),
 				agent.Description().String(),
 				agent.InternalSystemPrompt().String(),
-				formatAgentPromptVisibility(agent.InternalSystemPromptVisibility().String()),
 				agent.ExternalSystemPrompt().String(),
-				formatAgentPromptVisibility(agent.ExternalSystemPromptVisibility().String()),
+				formatVisibility(agent.Visibility().String()),
 				agent.CreateTime(),
 				agent.UpdateTime(),
 				agent.Version(),
@@ -143,9 +140,8 @@ func (r *agentRepo) Save(ctx context.Context, agent *entity.Agent) error {
 					alias = ?,
 					description = ?,
 					internal_system_prompt = ?,
-					internal_system_prompt_visibility = ?,
 					external_system_prompt = ?,
-					external_system_prompt_visibility = ?,
+					visibility = ?,
 					update_time = ?,
 					version = ?
 				WHERE id = ?
@@ -156,9 +152,8 @@ func (r *agentRepo) Save(ctx context.Context, agent *entity.Agent) error {
 				agent.Alias().String(),
 				agent.Description().String(),
 				agent.InternalSystemPrompt().String(),
-				formatAgentPromptVisibility(agent.InternalSystemPromptVisibility().String()),
 				agent.ExternalSystemPrompt().String(),
-				formatAgentPromptVisibility(agent.ExternalSystemPromptVisibility().String()),
+				formatVisibility(agent.Visibility().String()),
 				agent.UpdateTime(),
 				agent.Version(),
 				agent.ID().String(),
@@ -205,17 +200,16 @@ func (r *agentRepo) Save(ctx context.Context, agent *entity.Agent) error {
 
 func scanRepoAgent(scanner repoAgentScanner) (*entity.Agent, error) {
 	var (
-		idRaw                             string
-		userIDRaw                         string
-		aliasRaw                          string
-		descriptionRaw                    string
-		internalSystemPromptRaw           string
-		internalSystemPromptVisibilityRaw uint8
-		externalSystemPromptRaw           string
-		externalSystemPromptVisibilityRaw uint8
-		createTime                        time.Time
-		updateTime                        time.Time
-		version                           uint32
+		idRaw                   string
+		userIDRaw               string
+		aliasRaw                string
+		descriptionRaw          string
+		internalSystemPromptRaw string
+		externalSystemPromptRaw string
+		visibilityRaw           uint8
+		createTime              time.Time
+		updateTime              time.Time
+		version                 uint32
 	)
 
 	if err := scanner.Scan(
@@ -224,9 +218,8 @@ func scanRepoAgent(scanner repoAgentScanner) (*entity.Agent, error) {
 		&aliasRaw,
 		&descriptionRaw,
 		&internalSystemPromptRaw,
-		&internalSystemPromptVisibilityRaw,
 		&externalSystemPromptRaw,
-		&externalSystemPromptVisibilityRaw,
+		&visibilityRaw,
 		&createTime,
 		&updateTime,
 		&version,
@@ -239,9 +232,8 @@ func scanRepoAgent(scanner repoAgentScanner) (*entity.Agent, error) {
 	alias, _ := vo.NewAlias(aliasRaw)
 	description, _ := vo.NewDescription(descriptionRaw)
 	internalSystemPrompt, _ := vo.NewSystemPrompt(internalSystemPromptRaw)
-	internalSystemPromptVisibility, _ := vo.NewPromptVisibility(parseAgentPromptVisibility(internalSystemPromptVisibilityRaw))
 	externalSystemPrompt, _ := vo.NewSystemPrompt(externalSystemPromptRaw)
-	externalSystemPromptVisibility, _ := vo.NewPromptVisibility(parseAgentPromptVisibility(externalSystemPromptVisibilityRaw))
+	visibility, _ := vo.NewVisibility(parseVisibility(visibilityRaw))
 
 	return entity.ReconstituteAgent(
 		id,
@@ -249,9 +241,8 @@ func scanRepoAgent(scanner repoAgentScanner) (*entity.Agent, error) {
 		alias,
 		description,
 		internalSystemPrompt,
-		internalSystemPromptVisibility,
 		externalSystemPrompt,
-		externalSystemPromptVisibility,
+		visibility,
 		createTime,
 		updateTime,
 		nil,

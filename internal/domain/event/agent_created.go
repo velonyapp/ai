@@ -16,6 +16,7 @@ type AgentCreated struct {
 	description          vo.Description
 	internalSystemPrompt vo.SystemPrompt
 	externalSystemPrompt vo.SystemPrompt
+	visibility           vo.Visibility
 	createTime           time.Time
 	version              uint32
 }
@@ -27,6 +28,7 @@ func NewAgentCreated(
 	description vo.Description,
 	internalSystemPrompt vo.SystemPrompt,
 	externalSystemPrompt vo.SystemPrompt,
+	visibility vo.Visibility,
 	createTime time.Time,
 	version uint32,
 ) AgentCreated {
@@ -38,6 +40,7 @@ func NewAgentCreated(
 		description:          description,
 		internalSystemPrompt: internalSystemPrompt,
 		externalSystemPrompt: externalSystemPrompt,
+		visibility:           visibility,
 		createTime:           createTime,
 		version:              version,
 	}
@@ -61,6 +64,10 @@ func (e AgentCreated) InternalSystemPrompt() vo.SystemPrompt {
 
 func (e AgentCreated) ExternalSystemPrompt() vo.SystemPrompt {
 	return e.externalSystemPrompt
+}
+
+func (e AgentCreated) Visibility() vo.Visibility {
+	return e.visibility
 }
 
 func (e AgentCreated) CreateTime() time.Time {

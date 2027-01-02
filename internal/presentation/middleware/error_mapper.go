@@ -140,6 +140,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_MODEL_API_KEY_INVALID.String(),
 						applicationcommon.ErrInvalidModelAPIKey.Error(),
 					)
+				case errors.Is(err, applicationcommon.ErrInvalidModelVisibility):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrInvalidModelVisibility.Error(),
+					)
 				case errors.Is(err, applicationcommon.ErrInvalidAgentAlias):
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_AGENT_ALIAS_INVALID.String(),
 						applicationcommon.ErrInvalidAgentAlias.Error(),
@@ -156,9 +160,9 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_AGENT_EXTERNAL_SYSTEM_PROMPT_INVALID.String(),
 						applicationcommon.ErrInvalidAgentExternalSystemPrompt.Error(),
 					)
-				case errors.Is(err, applicationcommon.ErrInvalidAgentPromptVisibility):
+				case errors.Is(err, applicationcommon.ErrInvalidAgentVisibility):
 					return reply, kerrors.BadRequest("",
-						applicationcommon.ErrInvalidAgentPromptVisibility.Error(),
+						applicationcommon.ErrInvalidAgentVisibility.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrCannotRemoveOwnedModel):
 					return reply, kerrors.BadRequest("",

@@ -38,12 +38,16 @@ func (h *lookupAgentsHandler) Handle(
 	ctx context.Context,
 	qry LookupAgents,
 ) (LookupAgentsResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
+
 	agentIDs := make([]vo.AgentID, len(qry.AgentIDs))
 	for i, agentID := range qry.AgentIDs {
 		agentIDs[i], _ = vo.NewAgentID(agentID)
 	}
 
-	agents, err := h.agentQuery.BatchFind(ctx, agentIDs)
+	agents, err := h.agentQuery.BatchFind(ctx, agentIDs, AgentScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return LookupAgentsResult{}, err
 	}
@@ -55,7 +59,7 @@ func (h *lookupAgentsHandler) Handle(
 			continue
 		}
 
-		agentResults[qry.AgentIDs[i]] = redactAgent(agent, qry.ActorID)
+		agentResults[qry.AgentIDs[i]] = agent
 	}
 
 	return LookupAgentsResult{

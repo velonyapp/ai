@@ -38,12 +38,16 @@ func (h *batchGetAgentsHandler) Handle(
 	ctx context.Context,
 	qry BatchGetAgents,
 ) (BatchGetAgentsResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
+
 	agentIDs := make([]vo.AgentID, len(qry.AgentIDs))
 	for i, agentID := range qry.AgentIDs {
 		agentIDs[i], _ = vo.NewAgentID(agentID)
 	}
 
-	agents, err := h.agentQuery.BatchFind(ctx, agentIDs)
+	agents, err := h.agentQuery.BatchFind(ctx, agentIDs, AgentScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return BatchGetAgentsResult{}, err
 	}
@@ -55,7 +59,7 @@ func (h *batchGetAgentsHandler) Handle(
 			return BatchGetAgentsResult{}, common.ErrAgentNotFound
 		}
 
-		agentResults[i] = redactAgent(agent, qry.ActorID)
+		agentResults[i] = agent
 	}
 
 	return BatchGetAgentsResult{

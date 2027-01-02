@@ -8,6 +8,7 @@ import (
 )
 
 type LookupUserModels struct {
+	ActorID  string
 	UserID   string
 	ModelIDs []string
 }
@@ -38,6 +39,7 @@ func (h *lookupUserModelsHandler) Handle(
 	ctx context.Context,
 	qry LookupUserModels,
 ) (LookupUserModelsResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
 	userID := vo.NewUserID(qry.UserID)
 
 	modelIDs := make([]vo.ModelID, len(qry.ModelIDs))
@@ -45,7 +47,9 @@ func (h *lookupUserModelsHandler) Handle(
 		modelIDs[i], _ = vo.NewModelID(modelID)
 	}
 
-	userModels, err := h.userModelQuery.BatchFindByModelIDs(ctx, userID, modelIDs)
+	userModels, err := h.userModelQuery.BatchFindByModelIDs(ctx, userID, modelIDs, UserModelScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return LookupUserModelsResult{}, err
 	}

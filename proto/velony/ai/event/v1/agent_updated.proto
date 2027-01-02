@@ -12,6 +12,7 @@ message AgentUpdatedPayload {
   string                    description            = 3;
   string                    internal_system_prompt = 4;
   string                    external_system_prompt = 5;
-  google.protobuf.Timestamp update_time            = 6;
-  uint32                    version                = 7;
+  string                    visibility             = 6;
+  google.protobuf.Timestamp update_time            = 7;
+  uint32                    version                = 8;
 }

@@ -11,21 +11,21 @@ type ModelResult struct {
 	BaseURL     string
 	BaseModel   string
 	APIKeySet   bool
+	Visibility  string
 	CreateTime  time.Time
 	UpdateTime  time.Time
 }
 
 type AgentResult struct {
-	ID                             string
-	UserID                         string
-	Alias                          string
-	Description                    string
-	InternalSystemPrompt           *string
-	InternalSystemPromptVisibility string
-	ExternalSystemPrompt           *string
-	ExternalSystemPromptVisibility string
-	CreateTime                     time.Time
-	UpdateTime                     time.Time
+	ID                   string
+	UserID               string
+	Alias                string
+	Description          string
+	InternalSystemPrompt string
+	ExternalSystemPrompt string
+	Visibility           string
+	CreateTime           time.Time
+	UpdateTime           time.Time
 }
 
 type UserModelResult struct {

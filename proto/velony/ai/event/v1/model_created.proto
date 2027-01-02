@@ -15,6 +15,7 @@ message ModelCreatedPayload {
   string                    base_url     = 6;
   string                    base_model   = 7;
   bool                      api_key_set  = 8;
-  google.protobuf.Timestamp create_time  = 9;
-  uint32                    version      = 10;
+  string                    visibility   = 9;
+  google.protobuf.Timestamp create_time  = 10;
+  uint32                    version      = 11;
 }

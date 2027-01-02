@@ -48,6 +48,7 @@ func (r *modelRepo) FindByID(ctx context.Context, modelID vo.ModelID) (*entity.M
 			base_url,
 			base_model,
 			api_key,
+			visibility,
 			create_time,
 			update_time,
 			version
@@ -114,11 +115,12 @@ func (r *modelRepo) Save(ctx context.Context, model *entity.Model) error {
 					base_url,
 					base_model,
 					api_key,
+					visibility,
 					create_time,
 					update_time,
 					version
 				)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			`
 
 			if _, err := executor(ctx, r.db).ExecContext(ctx, query,
@@ -130,6 +132,7 @@ func (r *modelRepo) Save(ctx context.Context, model *entity.Model) error {
 				model.BaseURL().String(),
 				model.BaseModel().String(),
 				apiKeyRaw,
+				formatVisibility(model.Visibility().String()),
 				model.CreateTime(),
 				model.UpdateTime(),
 				model.Version(),
@@ -151,6 +154,7 @@ func (r *modelRepo) Save(ctx context.Context, model *entity.Model) error {
 					base_url = ?,
 					base_model = ?,
 					api_key = ?,
+					visibility = ?,
 					update_time = ?,
 					version = ?
 				WHERE id = ?
@@ -164,6 +168,7 @@ func (r *modelRepo) Save(ctx context.Context, model *entity.Model) error {
 				model.BaseURL().String(),
 				model.BaseModel().String(),
 				apiKeyRaw,
+				formatVisibility(model.Visibility().String()),
 				model.UpdateTime(),
 				model.Version(),
 				model.ID().String(),
@@ -218,6 +223,7 @@ func scanRepoModel(scanner repoModelScanner) (*entity.Model, error) {
 		baseURLRaw     string
 		baseModelRaw   string
 		apiKeyRaw      []byte
+		visibilityRaw  uint8
 		createTime     time.Time
 		updateTime     time.Time
 		version        uint32
@@ -232,6 +238,7 @@ func scanRepoModel(scanner repoModelScanner) (*entity.Model, error) {
 		&baseURLRaw,
 		&baseModelRaw,
 		&apiKeyRaw,
+		&visibilityRaw,
 		&createTime,
 		&updateTime,
 		&version,
@@ -246,6 +253,7 @@ func scanRepoModel(scanner repoModelScanner) (*entity.Model, error) {
 	provider, _ := vo.NewProvider(parseModelProvider(providerRaw))
 	baseURL, _ := vo.NewBaseURL(baseURLRaw)
 	baseModel, _ := vo.NewBaseModel(baseModelRaw)
+	visibility, _ := vo.NewVisibility(parseVisibility(visibilityRaw))
 
 	var apiKey *vo.EncryptedAPIKey
 	if len(apiKeyRaw) > 0 {
@@ -262,6 +270,7 @@ func scanRepoModel(scanner repoModelScanner) (*entity.Model, error) {
 		baseURL,
 		baseModel,
 		apiKey,
+		visibility,
 		createTime,
 		updateTime,
 		nil,

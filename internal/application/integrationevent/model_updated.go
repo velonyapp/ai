@@ -13,6 +13,7 @@ type ModelUpdated struct {
 	baseURL     string
 	baseModel   string
 	apiKeySet   bool
+	visibility  string
 	version     uint32
 }
 
@@ -25,6 +26,7 @@ func NewModelUpdated(
 	baseURL string,
 	baseModel string,
 	apiKeySet bool,
+	visibility string,
 	version uint32,
 ) ModelUpdated {
 	return ModelUpdated{
@@ -36,6 +38,7 @@ func NewModelUpdated(
 		baseURL:     baseURL,
 		baseModel:   baseModel,
 		apiKeySet:   apiKeySet,
+		visibility:  visibility,
 		version:     version,
 	}
 }
@@ -70,6 +73,10 @@ func (e ModelUpdated) BaseModel() string {
 
 func (e ModelUpdated) APIKeySet() bool {
 	return e.apiKeySet
+}
+
+func (e ModelUpdated) Visibility() string {
+	return e.visibility
 }
 
 func (e ModelUpdated) Version() uint32 {

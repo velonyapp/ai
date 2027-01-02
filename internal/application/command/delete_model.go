@@ -71,7 +71,15 @@ func (h *deleteModelHandler) Handle(
 		return DeleteModelResult{}, err
 	}
 	if model == nil {
-		return DeleteModelResult{}, nil
+		return DeleteModelResult{}, common.ErrModelNotFound
+	}
+
+	if err := h.userPolicy.CanViewModel(actor, model); err != nil {
+		if errors.Is(err, service.ErrCannotViewModel) {
+			return DeleteModelResult{}, common.ErrModelNotFound
+		}
+
+		return DeleteModelResult{}, err
 	}
 
 	if err := h.userPolicy.CanDeleteModel(actor, model); err != nil {

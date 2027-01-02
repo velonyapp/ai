@@ -8,7 +8,8 @@ import (
 )
 
 type ListUserAgents struct {
-	UserID string
+	ActorID string
+	UserID  string
 
 	PageSize  int32
 	PageToken string
@@ -41,11 +42,15 @@ func (h *listUserAgentsHandler) Handle(
 	ctx context.Context,
 	qry ListUserAgents,
 ) (ListUserAgentsResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
 	userID := vo.NewUserID(qry.UserID)
 
 	userAgents, nextPageToken, err := h.userAgentQuery.List(
 		ctx,
 		userID,
+		UserAgentScope{
+			UserID: actorID,
+		},
 		qry.PageSize,
 		qry.PageToken,
 	)

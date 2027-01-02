@@ -25,6 +25,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Visibility level of an AI resource.
+type Visibility int32
+
+const (
+	// Unspecified visibility; defaults to `PRIVATE` on creation.
+	Visibility_VISIBILITY_UNSPECIFIED Visibility = 0
+	// Accessible only to the resource owner.
+	Visibility_PRIVATE Visibility = 1
+	// Accessible to all authenticated users.
+	Visibility_PUBLIC Visibility = 2
+)
+
+// Enum value maps for Visibility.
+var (
+	Visibility_name = map[int32]string{
+		0: "VISIBILITY_UNSPECIFIED",
+		1: "PRIVATE",
+		2: "PUBLIC",
+	}
+	Visibility_value = map[string]int32{
+		"VISIBILITY_UNSPECIFIED": 0,
+		"PRIVATE":                1,
+		"PUBLIC":                 2,
+	}
+)
+
+func (x Visibility) Enum() *Visibility {
+	p := new(Visibility)
+	*p = x
+	return p
+}
+
+func (x Visibility) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Visibility) Descriptor() protoreflect.EnumDescriptor {
+	return file_velony_ai_api_v1_ai_proto_enumTypes[0].Descriptor()
+}
+
+func (Visibility) Type() protoreflect.EnumType {
+	return &file_velony_ai_api_v1_ai_proto_enumTypes[0]
+}
+
+func (x Visibility) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Visibility.Descriptor instead.
+func (Visibility) EnumDescriptor() ([]byte, []int) {
+	return file_velony_ai_api_v1_ai_proto_rawDescGZIP(), []int{0}
+}
+
 type Model_Provider int32
 
 const (
@@ -64,11 +117,11 @@ func (x Model_Provider) String() string {
 }
 
 func (Model_Provider) Descriptor() protoreflect.EnumDescriptor {
-	return file_velony_ai_api_v1_ai_proto_enumTypes[0].Descriptor()
+	return file_velony_ai_api_v1_ai_proto_enumTypes[1].Descriptor()
 }
 
 func (Model_Provider) Type() protoreflect.EnumType {
-	return &file_velony_ai_api_v1_ai_proto_enumTypes[0]
+	return &file_velony_ai_api_v1_ai_proto_enumTypes[1]
 }
 
 func (x Model_Provider) Number() protoreflect.EnumNumber {
@@ -78,59 +131,6 @@ func (x Model_Provider) Number() protoreflect.EnumNumber {
 // Deprecated: Use Model_Provider.Descriptor instead.
 func (Model_Provider) EnumDescriptor() ([]byte, []int) {
 	return file_velony_ai_api_v1_ai_proto_rawDescGZIP(), []int{0, 0}
-}
-
-// Visibility level of an agent's system prompt.
-type Agent_PromptVisibility int32
-
-const (
-	// Unspecified visibility; defaults to `PRIVATE` on creation.
-	Agent_PROMPT_VISIBILITY_UNSPECIFIED Agent_PromptVisibility = 0
-	// Visible only to the agent owner.
-	Agent_PRIVATE Agent_PromptVisibility = 1
-	// Visible to all authenticated users.
-	Agent_PUBLIC Agent_PromptVisibility = 2
-)
-
-// Enum value maps for Agent_PromptVisibility.
-var (
-	Agent_PromptVisibility_name = map[int32]string{
-		0: "PROMPT_VISIBILITY_UNSPECIFIED",
-		1: "PRIVATE",
-		2: "PUBLIC",
-	}
-	Agent_PromptVisibility_value = map[string]int32{
-		"PROMPT_VISIBILITY_UNSPECIFIED": 0,
-		"PRIVATE":                       1,
-		"PUBLIC":                        2,
-	}
-)
-
-func (x Agent_PromptVisibility) Enum() *Agent_PromptVisibility {
-	p := new(Agent_PromptVisibility)
-	*p = x
-	return p
-}
-
-func (x Agent_PromptVisibility) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (Agent_PromptVisibility) Descriptor() protoreflect.EnumDescriptor {
-	return file_velony_ai_api_v1_ai_proto_enumTypes[1].Descriptor()
-}
-
-func (Agent_PromptVisibility) Type() protoreflect.EnumType {
-	return &file_velony_ai_api_v1_ai_proto_enumTypes[1]
-}
-
-func (x Agent_PromptVisibility) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use Agent_PromptVisibility.Descriptor instead.
-func (Agent_PromptVisibility) EnumDescriptor() ([]byte, []int) {
-	return file_velony_ai_api_v1_ai_proto_rawDescGZIP(), []int{1, 0}
 }
 
 type Model struct {
@@ -157,10 +157,12 @@ type Model struct {
 	ApiKey *string `protobuf:"bytes,8,opt,name=api_key,json=apiKey,proto3,oneof" json:"api_key,omitempty"`
 	// Whether an API key is configured for the model.
 	ApiKeySet bool `protobuf:"varint,9,opt,name=api_key_set,json=apiKeySet,proto3" json:"api_key_set,omitempty"`
+	// The visibility of the model. Defaults to `PRIVATE` on creation.
+	Visibility Visibility `protobuf:"varint,10,opt,name=visibility,proto3,enum=velony.ai.api.v1.Visibility" json:"visibility,omitempty"`
 	// The time when the model was created.
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// The time when the model was last updated.
-	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -258,6 +260,13 @@ func (x *Model) GetApiKeySet() bool {
 	return false
 }
 
+func (x *Model) GetVisibility() Visibility {
+	if x != nil {
+		return x.Visibility
+	}
+	return Visibility_VISIBILITY_UNSPECIFIED
+}
+
 func (x *Model) GetCreateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreateTime
@@ -287,19 +296,15 @@ type Agent struct {
 	// The agent description, up to 2000 characters.
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	// The internal system prompt describing how the agent sees itself, up to 65536 characters.
-	// Omitted for non-owners when `internal_system_prompt_visibility` is `PRIVATE`.
-	InternalSystemPrompt *string `protobuf:"bytes,5,opt,name=internal_system_prompt,json=internalSystemPrompt,proto3,oneof" json:"internal_system_prompt,omitempty"`
-	// The visibility of `internal_system_prompt`. Defaults to `PRIVATE`.
-	InternalSystemPromptVisibility Agent_PromptVisibility `protobuf:"varint,6,opt,name=internal_system_prompt_visibility,json=internalSystemPromptVisibility,proto3,enum=velony.ai.api.v1.Agent_PromptVisibility" json:"internal_system_prompt_visibility,omitempty"`
+	InternalSystemPrompt string `protobuf:"bytes,5,opt,name=internal_system_prompt,json=internalSystemPrompt,proto3" json:"internal_system_prompt,omitempty"`
 	// The external system prompt describing how other agents see this agent, up to 65536 characters.
-	// Omitted for non-owners when `external_system_prompt_visibility` is `PRIVATE`.
-	ExternalSystemPrompt *string `protobuf:"bytes,7,opt,name=external_system_prompt,json=externalSystemPrompt,proto3,oneof" json:"external_system_prompt,omitempty"`
-	// The visibility of `external_system_prompt`. Defaults to `PRIVATE`.
-	ExternalSystemPromptVisibility Agent_PromptVisibility `protobuf:"varint,8,opt,name=external_system_prompt_visibility,json=externalSystemPromptVisibility,proto3,enum=velony.ai.api.v1.Agent_PromptVisibility" json:"external_system_prompt_visibility,omitempty"`
+	ExternalSystemPrompt string `protobuf:"bytes,6,opt,name=external_system_prompt,json=externalSystemPrompt,proto3" json:"external_system_prompt,omitempty"`
+	// The visibility of the agent. Defaults to `PRIVATE` on creation.
+	Visibility Visibility `protobuf:"varint,7,opt,name=visibility,proto3,enum=velony.ai.api.v1.Visibility" json:"visibility,omitempty"`
 	// The time when the agent was created.
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// The time when the agent was last updated.
-	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -363,31 +368,24 @@ func (x *Agent) GetDescription() string {
 }
 
 func (x *Agent) GetInternalSystemPrompt() string {
-	if x != nil && x.InternalSystemPrompt != nil {
-		return *x.InternalSystemPrompt
+	if x != nil {
+		return x.InternalSystemPrompt
 	}
 	return ""
-}
-
-func (x *Agent) GetInternalSystemPromptVisibility() Agent_PromptVisibility {
-	if x != nil {
-		return x.InternalSystemPromptVisibility
-	}
-	return Agent_PROMPT_VISIBILITY_UNSPECIFIED
 }
 
 func (x *Agent) GetExternalSystemPrompt() string {
-	if x != nil && x.ExternalSystemPrompt != nil {
-		return *x.ExternalSystemPrompt
+	if x != nil {
+		return x.ExternalSystemPrompt
 	}
 	return ""
 }
 
-func (x *Agent) GetExternalSystemPromptVisibility() Agent_PromptVisibility {
+func (x *Agent) GetVisibility() Visibility {
 	if x != nil {
-		return x.ExternalSystemPromptVisibility
+		return x.Visibility
 	}
-	return Agent_PROMPT_VISIBILITY_UNSPECIFIED
+	return Visibility_VISIBILITY_UNSPECIFIED
 }
 
 func (x *Agent) GetCreateTime() *timestamppb.Timestamp {
@@ -595,7 +593,7 @@ func (x *LookupModelsRequest) GetNames() []string {
 type LookupModelsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The models found, keyed by the requested resource names.
-	// Models that do not exist are omitted.
+	// Models that do not exist or are inaccessible are omitted.
 	Models        map[string]*Model `protobuf:"bytes,1,rep,name=models,proto3" json:"models,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -977,7 +975,7 @@ func (x *LookupAgentsRequest) GetNames() []string {
 type LookupAgentsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The agents found, keyed by the requested resource names.
-	// Agents that do not exist are omitted.
+	// Agents that do not exist or are inaccessible are omitted.
 	Agents        map[string]*Agent `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1662,7 +1660,7 @@ type LookupUserModelsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user models found, keyed by the requested model resource names.
 	// User model values use their canonical resource names.
-	// Models without a user model are omitted.
+	// Models without an accessible user model are omitted.
 	UserModels    map[string]*UserModel `protobuf:"bytes,1,rep,name=user_models,json=userModels,proto3" json:"user_models,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2152,7 +2150,7 @@ type LookupUserAgentsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user agents found, keyed by the requested agent resource names.
 	// User agent values use their canonical resource names.
-	// Agents without a user agent are omitted.
+	// Agents without an accessible user agent are omitted.
 	UserAgents    map[string]*UserAgent `protobuf:"bytes,1,rep,name=user_agents,json=userAgents,proto3" json:"user_agents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2304,7 +2302,7 @@ var File_velony_ai_api_v1_ai_proto protoreflect.FileDescriptor
 
 const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\n" +
-	"\x19velony/ai/api/v1/ai.proto\x12\x10velony.ai.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb0\x05\n" +
+	"\x19velony/ai/api/v1/ai.proto\x12\x10velony.ai.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x05\n" +
 	"\x05Model\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x122\n" +
 	"\x04user\x18\x02 \x01(\tB\x1e\xe0A\x03\xe0A\x05\xfaA\x15\n" +
@@ -2316,11 +2314,14 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\n" +
 	"base_model\x18\a \x01(\tB\x03\xe0A\x02R\tbaseModel\x12$\n" +
 	"\aapi_key\x18\b \x01(\tB\x06\xe0A\x04\xe0A\x01H\x00R\x06apiKey\x88\x01\x01\x12#\n" +
-	"\vapi_key_set\x18\t \x01(\bB\x03\xe0A\x03R\tapiKeySet\x12C\n" +
-	"\vcreate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
+	"\vapi_key_set\x18\t \x01(\bB\x03\xe0A\x03R\tapiKeySet\x12A\n" +
+	"\n" +
+	"visibility\x18\n" +
+	" \x01(\x0e2\x1c.velony.ai.api.v1.VisibilityB\x03\xe0A\x01R\n" +
+	"visibility\x12C\n" +
+	"\vcreate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
 	"createTime\x12@\n" +
-	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\vupdate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
 	"updateTime\"l\n" +
 	"\bProvider\x12\x18\n" +
 	"\x14PROVIDER_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -2331,30 +2332,23 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"\x06GEMINI\x10\x04:8\xeaA5\n" +
 	"\x14api.velony.app/Model\x12\x0emodels/{model}*\x06models2\x05modelB\n" +
 	"\n" +
-	"\b_api_key\"\xd1\x06\n" +
+	"\b_api_key\"\x90\x04\n" +
 	"\x05Agent\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x122\n" +
 	"\x04user\x18\x02 \x01(\tB\x1e\xe0A\x03\xe0A\x05\xfaA\x15\n" +
 	"\x13api.velony.app/UserR\x04user\x12\x19\n" +
 	"\x05alias\x18\x03 \x01(\tB\x03\xe0A\x02R\x05alias\x12%\n" +
-	"\vdescription\x18\x04 \x01(\tB\x03\xe0A\x01R\vdescription\x12>\n" +
-	"\x16internal_system_prompt\x18\x05 \x01(\tB\x03\xe0A\x01H\x00R\x14internalSystemPrompt\x88\x01\x01\x12x\n" +
-	"!internal_system_prompt_visibility\x18\x06 \x01(\x0e2(.velony.ai.api.v1.Agent.PromptVisibilityB\x03\xe0A\x01R\x1einternalSystemPromptVisibility\x12>\n" +
-	"\x16external_system_prompt\x18\a \x01(\tB\x03\xe0A\x01H\x01R\x14externalSystemPrompt\x88\x01\x01\x12x\n" +
-	"!external_system_prompt_visibility\x18\b \x01(\x0e2(.velony.ai.api.v1.Agent.PromptVisibilityB\x03\xe0A\x01R\x1eexternalSystemPromptVisibility\x12C\n" +
-	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\"N\n" +
-	"\x10PromptVisibility\x12!\n" +
-	"\x1dPROMPT_VISIBILITY_UNSPECIFIED\x10\x00\x12\v\n" +
-	"\aPRIVATE\x10\x01\x12\n" +
+	"\vdescription\x18\x04 \x01(\tB\x03\xe0A\x01R\vdescription\x129\n" +
+	"\x16internal_system_prompt\x18\x05 \x01(\tB\x03\xe0A\x01R\x14internalSystemPrompt\x129\n" +
+	"\x16external_system_prompt\x18\x06 \x01(\tB\x03\xe0A\x01R\x14externalSystemPrompt\x12A\n" +
 	"\n" +
-	"\x06PUBLIC\x10\x02:8\xeaA5\n" +
-	"\x14api.velony.app/Agent\x12\x0eagents/{agent}*\x06agents2\x05agentB\x19\n" +
-	"\x17_internal_system_promptB\x19\n" +
-	"\x17_external_system_prompt\"C\n" +
+	"visibility\x18\a \x01(\x0e2\x1c.velony.ai.api.v1.VisibilityB\x03\xe0A\x01R\n" +
+	"visibility\x12C\n" +
+	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x06\xe0A\x03\xe0A\x05R\n" +
+	"createTime\x12@\n" +
+	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"updateTime:8\xeaA5\n" +
+	"\x14api.velony.app/Agent\x12\x0eagents/{agent}*\x06agents2\x05agent\"C\n" +
 	"\x0fGetModelRequest\x120\n" +
 	"\x04name\x18\x01 \x01(\tB\x1c\xe0A\x02\xfaA\x16\n" +
 	"\x14api.velony.app/ModelR\x04name\"K\n" +
@@ -2496,7 +2490,13 @@ const file_velony_ai_api_v1_ai_proto_rawDesc = "" +
 	"user_agent\x18\x02 \x01(\v2\x1b.velony.ai.api.v1.UserAgentB\x03\xe0A\x02R\tuserAgent\"N\n" +
 	"\x16DeleteUserAgentRequest\x124\n" +
 	"\x04name\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
-	"\x18api.velony.app/UserAgentR\x04name2\x88\x1a\n" +
+	"\x18api.velony.app/UserAgentR\x04name*A\n" +
+	"\n" +
+	"Visibility\x12\x1a\n" +
+	"\x16VISIBILITY_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aPRIVATE\x10\x01\x12\n" +
+	"\n" +
+	"\x06PUBLIC\x10\x022\x88\x1a\n" +
 	"\tAIService\x12j\n" +
 	"\bGetModel\x12!.velony.ai.api.v1.GetModelRequest\x1a\x17.velony.ai.api.v1.Model\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/{name=models/*}\x12\x88\x01\n" +
 	"\x0eBatchGetModels\x12'.velony.ai.api.v1.BatchGetModelsRequest\x1a(.velony.ai.api.v1.BatchGetModelsResponse\"#\xdaA\x05names\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/models:batchGet\x12\x80\x01\n" +
@@ -2543,8 +2543,8 @@ func file_velony_ai_api_v1_ai_proto_rawDescGZIP() []byte {
 var file_velony_ai_api_v1_ai_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_velony_ai_api_v1_ai_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_velony_ai_api_v1_ai_proto_goTypes = []any{
-	(Model_Provider)(0),                // 0: velony.ai.api.v1.Model.Provider
-	(Agent_PromptVisibility)(0),        // 1: velony.ai.api.v1.Agent.PromptVisibility
+	(Visibility)(0),                    // 0: velony.ai.api.v1.Visibility
+	(Model_Provider)(0),                // 1: velony.ai.api.v1.Model.Provider
 	(*Model)(nil),                      // 2: velony.ai.api.v1.Model
 	(*Agent)(nil),                      // 3: velony.ai.api.v1.Agent
 	(*GetModelRequest)(nil),            // 4: velony.ai.api.v1.GetModelRequest
@@ -2592,11 +2592,11 @@ var file_velony_ai_api_v1_ai_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),              // 46: google.protobuf.Empty
 }
 var file_velony_ai_api_v1_ai_proto_depIdxs = []int32{
-	0,  // 0: velony.ai.api.v1.Model.provider:type_name -> velony.ai.api.v1.Model.Provider
-	44, // 1: velony.ai.api.v1.Model.create_time:type_name -> google.protobuf.Timestamp
-	44, // 2: velony.ai.api.v1.Model.update_time:type_name -> google.protobuf.Timestamp
-	1,  // 3: velony.ai.api.v1.Agent.internal_system_prompt_visibility:type_name -> velony.ai.api.v1.Agent.PromptVisibility
-	1,  // 4: velony.ai.api.v1.Agent.external_system_prompt_visibility:type_name -> velony.ai.api.v1.Agent.PromptVisibility
+	1,  // 0: velony.ai.api.v1.Model.provider:type_name -> velony.ai.api.v1.Model.Provider
+	0,  // 1: velony.ai.api.v1.Model.visibility:type_name -> velony.ai.api.v1.Visibility
+	44, // 2: velony.ai.api.v1.Model.create_time:type_name -> google.protobuf.Timestamp
+	44, // 3: velony.ai.api.v1.Model.update_time:type_name -> google.protobuf.Timestamp
+	0,  // 4: velony.ai.api.v1.Agent.visibility:type_name -> velony.ai.api.v1.Visibility
 	44, // 5: velony.ai.api.v1.Agent.create_time:type_name -> google.protobuf.Timestamp
 	44, // 6: velony.ai.api.v1.Agent.update_time:type_name -> google.protobuf.Timestamp
 	2,  // 7: velony.ai.api.v1.BatchGetModelsResponse.models:type_name -> velony.ai.api.v1.Model
@@ -2686,7 +2686,6 @@ func file_velony_ai_api_v1_ai_proto_init() {
 		return
 	}
 	file_velony_ai_api_v1_ai_proto_msgTypes[0].OneofWrappers = []any{}
-	file_velony_ai_api_v1_ai_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

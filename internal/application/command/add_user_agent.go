@@ -80,6 +80,10 @@ func (h *addUserAgentHandler) Handle(
 	}
 
 	if err := h.userPolicy.CanAddAgent(actor, agent); err != nil {
+		if errors.Is(err, service.ErrCannotAddAgent) {
+			return AddUserAgentResult{}, common.ErrAgentNotFound
+		}
+
 		return AddUserAgentResult{}, err
 	}
 

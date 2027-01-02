@@ -23,6 +23,7 @@ type UpdateModel struct {
 	BaseModel    *string
 	UpdateAPIKey bool
 	APIKey       *string
+	Visibility   *string
 }
 
 type UpdateModelResult struct {
@@ -83,6 +84,14 @@ func (h *updateModelHandler) Handle(
 	}
 	if model == nil {
 		return UpdateModelResult{}, common.ErrModelNotFound
+	}
+
+	if err := h.userPolicy.CanViewModel(actor, model); err != nil {
+		if errors.Is(err, service.ErrCannotViewModel) {
+			return UpdateModelResult{}, common.ErrModelNotFound
+		}
+
+		return UpdateModelResult{}, err
 	}
 
 	if err := h.userPolicy.CanUpdateModel(actor, model); err != nil {
@@ -162,6 +171,16 @@ func (h *updateModelHandler) Handle(
 			return UpdateModelResult{}, err
 		}
 	}
+	if cmd.Visibility != nil {
+		visibility, err := vo.NewVisibility(*cmd.Visibility)
+		if err != nil {
+			return UpdateModelResult{}, common.ErrInvalidModelVisibility
+		}
+
+		if err := model.ChangeVisibility(visibility, now); err != nil {
+			return UpdateModelResult{}, err
+		}
+	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		if err := h.modelRepo.Save(ctx, model); err != nil {
@@ -187,6 +206,7 @@ func (h *updateModelHandler) Handle(
 			BaseURL:     model.BaseURL().String(),
 			BaseModel:   model.BaseModel().String(),
 			APIKeySet:   model.APIKeySet(),
+			Visibility:  model.Visibility().String(),
 			CreateTime:  model.CreateTime(),
 			UpdateTime:  model.UpdateTime(),
 		},

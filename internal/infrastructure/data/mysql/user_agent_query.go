@@ -36,24 +36,49 @@ type queryUserAgentScanner interface {
 	Scan(dest ...any) error
 }
 
-func (q *userAgentQuery) Find(ctx context.Context, userID vo.UserID, userAgentID vo.UserAgentID) (*common.UserAgentResult, error) {
-	const query = `
-		SELECT
-			id,
-			user_id,
-			agent_id,
-			create_time,
-			update_time
-		FROM user_agents
-		WHERE id = ?
-			AND user_id = ?
-		LIMIT 1
-	`
+func (q *userAgentQuery) Find(ctx context.Context, userID vo.UserID, userAgentID vo.UserAgentID, scope query.UserAgentScope) (*common.UserAgentResult, error) {
+	var row *sql.Row
+	if scope.UserID.Equal(userID) {
+		const query = `
+			SELECT
+				id,
+				user_id,
+				agent_id,
+				create_time,
+				update_time
+			FROM user_agents
+			WHERE id = ?
+				AND user_id = ?
+			LIMIT 1
+		`
 
-	row := executor(ctx, q.db).QueryRowContext(ctx, query,
-		userAgentID.String(),
-		userID.String(),
-	)
+		row = executor(ctx, q.db).QueryRowContext(ctx, query,
+			userAgentID.String(),
+			userID.String(),
+		)
+	} else {
+		const query = `
+			SELECT
+				ua.id,
+				ua.user_id,
+				ua.agent_id,
+				ua.create_time,
+				ua.update_time
+			FROM user_agents ua
+			INNER JOIN agents a ON a.id = ua.agent_id
+			WHERE ua.id = ?
+				AND ua.user_id = ?
+				AND (a.visibility = ? OR a.user_id = ?)
+			LIMIT 1
+		`
+
+		row = executor(ctx, q.db).QueryRowContext(ctx, query,
+			userAgentID.String(),
+			userID.String(),
+			visibilityPublic,
+			scope.UserID.String(),
+		)
+	}
 
 	userAgent, err := scanQueryUserAgent(row)
 	if err != nil {
@@ -73,33 +98,50 @@ func (q *userAgentQuery) Find(ctx context.Context, userID vo.UserID, userAgentID
 	return &userAgent, nil
 }
 
-func (q *userAgentQuery) BatchFind(ctx context.Context, userID vo.UserID, userAgentIDs []vo.UserAgentID) (map[vo.UserAgentID]common.UserAgentResult, error) {
+func (q *userAgentQuery) BatchFind(ctx context.Context, userID vo.UserID, userAgentIDs []vo.UserAgentID, scope query.UserAgentScope) (map[vo.UserAgentID]common.UserAgentResult, error) {
 	results := make(map[vo.UserAgentID]common.UserAgentResult, len(userAgentIDs))
 	if len(userAgentIDs) == 0 {
 		return results, nil
 	}
 
 	placeholders := make([]string, len(userAgentIDs))
-	args := make([]any, len(userAgentIDs))
+	args := make([]any, 0, len(userAgentIDs)+3)
 
 	for i, userAgentID := range userAgentIDs {
 		placeholders[i] = "?"
-		args[i] = userAgentID.String()
+		args = append(args, userAgentID.String())
 	}
 
-	args = append(args, userID.String())
-
-	query := `
-		SELECT
-			id,
-			user_id,
-			agent_id,
-			create_time,
-			update_time
-		FROM user_agents
-		WHERE id IN (` + strings.Join(placeholders, ", ") + `)
-			AND user_id = ?
-	`
+	var query string
+	if scope.UserID.Equal(userID) {
+		args = append(args, userID.String())
+		query = `
+			SELECT
+				id,
+				user_id,
+				agent_id,
+				create_time,
+				update_time
+			FROM user_agents
+			WHERE id IN (` + strings.Join(placeholders, ", ") + `)
+				AND user_id = ?
+		`
+	} else {
+		args = append(args, userID.String(), visibilityPublic, scope.UserID.String())
+		query = `
+			SELECT
+				ua.id,
+				ua.user_id,
+				ua.agent_id,
+				ua.create_time,
+				ua.update_time
+			FROM user_agents ua
+			INNER JOIN agents a ON a.id = ua.agent_id
+			WHERE ua.id IN (` + strings.Join(placeholders, ", ") + `)
+				AND ua.user_id = ?
+				AND (a.visibility = ? OR a.user_id = ?)
+		`
+	}
 
 	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
 	if err != nil {
@@ -144,14 +186,14 @@ func (q *userAgentQuery) BatchFind(ctx context.Context, userID vo.UserID, userAg
 	return results, nil
 }
 
-func (q *userAgentQuery) BatchFindByAgentIDs(ctx context.Context, userID vo.UserID, agentIDs []vo.AgentID) (map[vo.AgentID]common.UserAgentResult, error) {
+func (q *userAgentQuery) BatchFindByAgentIDs(ctx context.Context, userID vo.UserID, agentIDs []vo.AgentID, scope query.UserAgentScope) (map[vo.AgentID]common.UserAgentResult, error) {
 	results := make(map[vo.AgentID]common.UserAgentResult, len(agentIDs))
 	if len(agentIDs) == 0 {
 		return results, nil
 	}
 
 	placeholders := make([]string, len(agentIDs))
-	args := make([]any, 0, len(agentIDs)+1)
+	args := make([]any, 0, len(agentIDs)+3)
 	args = append(args, userID.String())
 
 	for i, agentID := range agentIDs {
@@ -159,17 +201,35 @@ func (q *userAgentQuery) BatchFindByAgentIDs(ctx context.Context, userID vo.User
 		args = append(args, agentID.String())
 	}
 
-	query := `
-		SELECT
-			id,
-			user_id,
-			agent_id,
-			create_time,
-			update_time
-		FROM user_agents
-		WHERE user_id = ?
-			AND agent_id IN (` + strings.Join(placeholders, ", ") + `)
-	`
+	var query string
+	if scope.UserID.Equal(userID) {
+		query = `
+			SELECT
+				id,
+				user_id,
+				agent_id,
+				create_time,
+				update_time
+			FROM user_agents
+			WHERE user_id = ?
+				AND agent_id IN (` + strings.Join(placeholders, ", ") + `)
+		`
+	} else {
+		args = append(args, visibilityPublic, scope.UserID.String())
+		query = `
+			SELECT
+				ua.id,
+				ua.user_id,
+				ua.agent_id,
+				ua.create_time,
+				ua.update_time
+			FROM user_agents ua
+			INNER JOIN agents a ON a.id = ua.agent_id
+			WHERE ua.user_id = ?
+				AND ua.agent_id IN (` + strings.Join(placeholders, ", ") + `)
+				AND (a.visibility = ? OR a.user_id = ?)
+		`
+	}
 
 	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
 	if err != nil {
@@ -215,36 +275,63 @@ func (q *userAgentQuery) BatchFindByAgentIDs(ctx context.Context, userID vo.User
 }
 
 type userAgentCursor struct {
-	UserID string    `json:"user_id"`
-	Time   time.Time `json:"time"`
-	ID     string    `json:"id"`
+	ActorID string    `json:"actor_id"`
+	UserID  string    `json:"user_id"`
+	Time    time.Time `json:"time"`
+	ID      string    `json:"id"`
 }
 
-func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize int32, pageToken string) ([]common.UserAgentResult, string, error) {
+func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, scope query.UserAgentScope, pageSize int32, pageToken string) ([]common.UserAgentResult, string, error) {
 	var (
 		rows *sql.Rows
 		err  error
 	)
 	if pageToken == "" {
-		const query = `
-			SELECT
-				id,
-				user_id,
-				agent_id,
-				create_time,
-				update_time
-			FROM user_agents
-			WHERE user_id = ?
-			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
-		`
+		if scope.UserID.Equal(userID) {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					agent_id,
+					create_time,
+					update_time
+				FROM user_agents
+				WHERE user_id = ?
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
 
-		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-			userID.String(),
-			int64(pageSize)+1,
-		)
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				int64(pageSize)+1,
+			)
+		} else {
+			const query = `
+				SELECT
+					ua.id,
+					ua.user_id,
+					ua.agent_id,
+					ua.create_time,
+					ua.update_time
+				FROM user_agents ua
+				INNER JOIN agents a ON a.id = ua.agent_id
+				WHERE ua.user_id = ?
+					AND (a.visibility = ? OR a.user_id = ?)
+				ORDER BY
+					ua.create_time DESC,
+					ua.id DESC
+				LIMIT ?
+			`
+
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				visibilityPublic,
+				scope.UserID.String(),
+				int64(pageSize)+1,
+			)
+		}
 	} else {
 		data, decodeErr := base64.RawURLEncoding.DecodeString(pageToken)
 		if decodeErr != nil {
@@ -253,34 +340,64 @@ func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 
 		var cursor userAgentCursor
 		if unmarshalErr := json.Unmarshal(data, &cursor); unmarshalErr != nil ||
+			cursor.ActorID != scope.UserID.String() ||
 			cursor.UserID != userID.String() ||
 			cursor.Time.IsZero() ||
 			cursor.ID == "" {
 			return nil, "", common.ErrInvalidPageToken
 		}
 
-		const query = `
-			SELECT
-				id,
-				user_id,
-				agent_id,
-				create_time,
-				update_time
-			FROM user_agents
-			WHERE user_id = ?
-				AND (create_time, id) < (?, ?)
-			ORDER BY
-				create_time DESC,
-				id DESC
-			LIMIT ?
-		`
+		if scope.UserID.Equal(userID) {
+			const query = `
+				SELECT
+					id,
+					user_id,
+					agent_id,
+					create_time,
+					update_time
+				FROM user_agents
+				WHERE user_id = ?
+					AND (create_time, id) < (?, ?)
+				ORDER BY
+					create_time DESC,
+					id DESC
+				LIMIT ?
+			`
 
-		rows, err = executor(ctx, q.db).QueryContext(ctx, query,
-			userID.String(),
-			cursor.Time,
-			cursor.ID,
-			int64(pageSize)+1,
-		)
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				cursor.Time,
+				cursor.ID,
+				int64(pageSize)+1,
+			)
+		} else {
+			const query = `
+				SELECT
+					ua.id,
+					ua.user_id,
+					ua.agent_id,
+					ua.create_time,
+					ua.update_time
+				FROM user_agents ua
+				INNER JOIN agents a ON a.id = ua.agent_id
+				WHERE ua.user_id = ?
+					AND (a.visibility = ? OR a.user_id = ?)
+					AND (ua.create_time, ua.id) < (?, ?)
+				ORDER BY
+					ua.create_time DESC,
+					ua.id DESC
+				LIMIT ?
+			`
+
+			rows, err = executor(ctx, q.db).QueryContext(ctx, query,
+				userID.String(),
+				visibilityPublic,
+				scope.UserID.String(),
+				cursor.Time,
+				cursor.ID,
+				int64(pageSize)+1,
+			)
+		}
 	}
 	if err != nil {
 		q.log.ErrorContext(ctx,
@@ -297,9 +414,10 @@ func (q *userAgentQuery) List(ctx context.Context, userID vo.UserID, pageSize in
 	for rows.Next() {
 		if len(userAgents) == int(pageSize) {
 			nextCursor := userAgentCursor{
-				UserID: userID.String(),
-				Time:   userAgents[len(userAgents)-1].CreateTime,
-				ID:     userAgents[len(userAgents)-1].ID,
+				ActorID: scope.UserID.String(),
+				UserID:  userID.String(),
+				Time:    userAgents[len(userAgents)-1].CreateTime,
+				ID:      userAgents[len(userAgents)-1].ID,
 			}
 
 			data, err := json.Marshal(nextCursor)

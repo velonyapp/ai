@@ -17,6 +17,7 @@ func modelCreatedPayload(event integrationevent.ModelCreated) *v1.ModelCreatedPa
 		BaseUrl:     event.BaseURL(),
 		BaseModel:   event.BaseModel(),
 		ApiKeySet:   event.APIKeySet(),
+		Visibility:  event.Visibility(),
 		CreateTime:  timestamppb.New(event.OccurTime()),
 		Version:     event.Version(),
 	}

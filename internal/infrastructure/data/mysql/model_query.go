@@ -34,7 +34,7 @@ type queryModelScanner interface {
 	Scan(dest ...any) error
 }
 
-func (q *modelQuery) Find(ctx context.Context, modelID vo.ModelID) (*common.ModelResult, error) {
+func (q *modelQuery) Find(ctx context.Context, modelID vo.ModelID, scope query.ModelScope) (*common.ModelResult, error) {
 	const query = `
 		SELECT
 			id,
@@ -45,14 +45,20 @@ func (q *modelQuery) Find(ctx context.Context, modelID vo.ModelID) (*common.Mode
 			base_url,
 			base_model,
 			api_key IS NOT NULL AS api_key_set,
+			visibility,
 			create_time,
 			update_time
 		FROM models
 		WHERE id = ?
+			AND (visibility = ? OR user_id = ?)
 		LIMIT 1
 	`
 
-	row := executor(ctx, q.db).QueryRowContext(ctx, query, modelID.String())
+	row := executor(ctx, q.db).QueryRowContext(ctx, query,
+		modelID.String(),
+		visibilityPublic,
+		scope.UserID.String(),
+	)
 
 	model, err := scanQueryModel(row)
 	if err != nil {
@@ -71,19 +77,21 @@ func (q *modelQuery) Find(ctx context.Context, modelID vo.ModelID) (*common.Mode
 	return &model, nil
 }
 
-func (q *modelQuery) BatchFind(ctx context.Context, modelIDs []vo.ModelID) (map[vo.ModelID]common.ModelResult, error) {
+func (q *modelQuery) BatchFind(ctx context.Context, modelIDs []vo.ModelID, scope query.ModelScope) (map[vo.ModelID]common.ModelResult, error) {
 	results := make(map[vo.ModelID]common.ModelResult, len(modelIDs))
 	if len(modelIDs) == 0 {
 		return results, nil
 	}
 
 	placeholders := make([]string, len(modelIDs))
-	args := make([]any, len(modelIDs))
+	args := make([]any, 0, len(modelIDs)+2)
 
 	for i, modelID := range modelIDs {
 		placeholders[i] = "?"
-		args[i] = modelID.String()
+		args = append(args, modelID.String())
 	}
+
+	args = append(args, visibilityPublic, scope.UserID.String())
 
 	query := `
 		SELECT
@@ -95,10 +103,12 @@ func (q *modelQuery) BatchFind(ctx context.Context, modelIDs []vo.ModelID) (map[
 			base_url,
 			base_model,
 			api_key IS NOT NULL AS api_key_set,
+			visibility,
 			create_time,
 			update_time
 		FROM models
 		WHERE id IN (` + strings.Join(placeholders, ", ") + `)
+			AND (visibility = ? OR user_id = ?)
 	`
 
 	rows, err := executor(ctx, q.db).QueryContext(ctx, query, args...)
@@ -145,16 +155,17 @@ func (q *modelQuery) BatchFind(ctx context.Context, modelIDs []vo.ModelID) (map[
 
 func scanQueryModel(scanner queryModelScanner) (common.ModelResult, error) {
 	var (
-		id          string
-		userID      string
-		displayName string
-		description string
-		providerRaw uint8
-		baseURL     string
-		baseModel   string
-		apiKeySet   bool
-		createTime  time.Time
-		updateTime  time.Time
+		id            string
+		userID        string
+		displayName   string
+		description   string
+		providerRaw   uint8
+		baseURL       string
+		baseModel     string
+		apiKeySet     bool
+		visibilityRaw uint8
+		createTime    time.Time
+		updateTime    time.Time
 	)
 
 	if err := scanner.Scan(
@@ -166,6 +177,7 @@ func scanQueryModel(scanner queryModelScanner) (common.ModelResult, error) {
 		&baseURL,
 		&baseModel,
 		&apiKeySet,
+		&visibilityRaw,
 		&createTime,
 		&updateTime,
 	); err != nil {
@@ -181,6 +193,7 @@ func scanQueryModel(scanner queryModelScanner) (common.ModelResult, error) {
 		BaseURL:     baseURL,
 		BaseModel:   baseModel,
 		APIKeySet:   apiKeySet,
+		Visibility:  parseVisibility(visibilityRaw),
 		CreateTime:  createTime,
 		UpdateTime:  updateTime,
 	}, nil

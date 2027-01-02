@@ -32,6 +32,7 @@ func (h *ModelUpdatedHandler) Execute(ctx context.Context, domainEvent event.Mod
 		domainEvent.BaseURL().String(),
 		domainEvent.BaseModel().String(),
 		domainEvent.APIKeySet(),
+		domainEvent.Visibility().String(),
 		domainEvent.Version(),
 	)
 

@@ -16,12 +16,11 @@ import (
 type CreateAgent struct {
 	ActorID string
 
-	Alias                          string
-	Description                    string
-	InternalSystemPrompt           string
-	InternalSystemPromptVisibility string
-	ExternalSystemPrompt           string
-	ExternalSystemPromptVisibility string
+	Alias                string
+	Description          string
+	InternalSystemPrompt string
+	ExternalSystemPrompt string
+	Visibility           string
 }
 
 type CreateAgentResult struct {
@@ -90,17 +89,13 @@ func (h *createAgentHandler) Handle(
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentInternalSystemPrompt
 	}
-	internalSystemPromptVisibility, err := vo.NewPromptVisibility(cmd.InternalSystemPromptVisibility)
-	if err != nil {
-		return CreateAgentResult{}, common.ErrInvalidAgentPromptVisibility
-	}
 	externalSystemPrompt, err := vo.NewSystemPrompt(cmd.ExternalSystemPrompt)
 	if err != nil {
 		return CreateAgentResult{}, common.ErrInvalidAgentExternalSystemPrompt
 	}
-	externalSystemPromptVisibility, err := vo.NewPromptVisibility(cmd.ExternalSystemPromptVisibility)
+	visibility, err := vo.NewVisibility(cmd.Visibility)
 	if err != nil {
-		return CreateAgentResult{}, common.ErrInvalidAgentPromptVisibility
+		return CreateAgentResult{}, common.ErrInvalidAgentVisibility
 	}
 
 	agent := entity.NewAgent(
@@ -108,9 +103,8 @@ func (h *createAgentHandler) Handle(
 		alias,
 		description,
 		internalSystemPrompt,
-		internalSystemPromptVisibility,
 		externalSystemPrompt,
-		externalSystemPromptVisibility,
+		visibility,
 		now,
 	)
 
@@ -142,21 +136,17 @@ func (h *createAgentHandler) Handle(
 		return CreateAgentResult{}, err
 	}
 
-	internalPromptValue := agent.InternalSystemPrompt().String()
-	externalPromptValue := agent.ExternalSystemPrompt().String()
-
 	return CreateAgentResult{
 		Agent: common.AgentResult{
-			ID:                             agent.ID().String(),
-			UserID:                         agent.UserID().String(),
-			Alias:                          agent.Alias().String(),
-			Description:                    agent.Description().String(),
-			InternalSystemPrompt:           &internalPromptValue,
-			InternalSystemPromptVisibility: agent.InternalSystemPromptVisibility().String(),
-			ExternalSystemPrompt:           &externalPromptValue,
-			ExternalSystemPromptVisibility: agent.ExternalSystemPromptVisibility().String(),
-			CreateTime:                     agent.CreateTime(),
-			UpdateTime:                     agent.UpdateTime(),
+			ID:                   agent.ID().String(),
+			UserID:               agent.UserID().String(),
+			Alias:                agent.Alias().String(),
+			Description:          agent.Description().String(),
+			InternalSystemPrompt: agent.InternalSystemPrompt().String(),
+			ExternalSystemPrompt: agent.ExternalSystemPrompt().String(),
+			Visibility:           agent.Visibility().String(),
+			CreateTime:           agent.CreateTime(),
+			UpdateTime:           agent.UpdateTime(),
 		},
 	}, nil
 }

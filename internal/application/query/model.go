@@ -7,7 +7,11 @@ import (
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
+type ModelScope struct {
+	UserID vo.UserID
+}
+
 type Model interface {
-	Find(ctx context.Context, modelID vo.ModelID) (*common.ModelResult, error)
-	BatchFind(ctx context.Context, modelIDs []vo.ModelID) (map[vo.ModelID]common.ModelResult, error)
+	Find(ctx context.Context, modelID vo.ModelID, scope ModelScope) (*common.ModelResult, error)
+	BatchFind(ctx context.Context, modelIDs []vo.ModelID, scope ModelScope) (map[vo.ModelID]common.ModelResult, error)
 }

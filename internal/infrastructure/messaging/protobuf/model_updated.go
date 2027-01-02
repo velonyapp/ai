@@ -16,6 +16,7 @@ func modelUpdatedPayload(event integrationevent.ModelUpdated) *v1.ModelUpdatedPa
 		BaseUrl:     event.BaseURL(),
 		BaseModel:   event.BaseModel(),
 		ApiKeySet:   event.APIKeySet(),
+		Visibility:  event.Visibility(),
 		UpdateTime:  timestamppb.New(event.OccurTime()),
 		Version:     event.Version(),
 	}

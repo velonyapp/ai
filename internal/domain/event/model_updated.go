@@ -17,6 +17,7 @@ type ModelUpdated struct {
 	baseURL     vo.BaseURL
 	baseModel   vo.BaseModel
 	apiKeySet   bool
+	visibility  vo.Visibility
 	updateTime  time.Time
 	version     uint32
 }
@@ -29,6 +30,7 @@ func NewModelUpdated(
 	baseURL vo.BaseURL,
 	baseModel vo.BaseModel,
 	apiKeySet bool,
+	visibility vo.Visibility,
 	updateTime time.Time,
 	version uint32,
 ) ModelUpdated {
@@ -41,6 +43,7 @@ func NewModelUpdated(
 		baseURL:     baseURL,
 		baseModel:   baseModel,
 		apiKeySet:   apiKeySet,
+		visibility:  visibility,
 		updateTime:  updateTime,
 		version:     version,
 	}
@@ -68,6 +71,10 @@ func (e ModelUpdated) BaseModel() vo.BaseModel {
 
 func (e ModelUpdated) APIKeySet() bool {
 	return e.apiKeySet
+}
+
+func (e ModelUpdated) Visibility() vo.Visibility {
+	return e.visibility
 }
 
 func (e ModelUpdated) UpdateTime() time.Time {

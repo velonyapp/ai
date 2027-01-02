@@ -13,6 +13,7 @@ message AgentCreatedPayload {
   string                    description            = 4;
   string                    internal_system_prompt = 5;
   string                    external_system_prompt = 6;
-  google.protobuf.Timestamp create_time            = 7;
-  uint32                    version                = 8;
+  string                    visibility             = 7;
+  google.protobuf.Timestamp create_time            = 8;
+  uint32                    version                = 9;
 }

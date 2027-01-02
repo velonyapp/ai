@@ -8,6 +8,7 @@ import (
 )
 
 type BatchGetUserAgents struct {
+	ActorID      string
 	UserID       string
 	UserAgentIDs []string
 }
@@ -38,6 +39,7 @@ func (h *batchGetUserAgentsHandler) Handle(
 	ctx context.Context,
 	qry BatchGetUserAgents,
 ) (BatchGetUserAgentsResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
 	userID := vo.NewUserID(qry.UserID)
 
 	userAgentIDs := make([]vo.UserAgentID, len(qry.UserAgentIDs))
@@ -45,7 +47,9 @@ func (h *batchGetUserAgentsHandler) Handle(
 		userAgentIDs[i], _ = vo.NewUserAgentID(userAgentID)
 	}
 
-	userAgents, err := h.userAgentQuery.BatchFind(ctx, userID, userAgentIDs)
+	userAgents, err := h.userAgentQuery.BatchFind(ctx, userID, userAgentIDs, UserAgentScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return BatchGetUserAgentsResult{}, err
 	}

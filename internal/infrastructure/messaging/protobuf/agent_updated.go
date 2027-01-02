@@ -14,6 +14,7 @@ func agentUpdatedPayload(event integrationevent.AgentUpdated) *v1.AgentUpdatedPa
 		Description:          event.Description(),
 		InternalSystemPrompt: event.InternalSystemPrompt(),
 		ExternalSystemPrompt: event.ExternalSystemPrompt(),
+		Visibility:           event.Visibility(),
 		UpdateTime:           timestamppb.New(event.OccurTime()),
 		Version:              event.Version(),
 	}

@@ -80,6 +80,10 @@ func (h *addUserModelHandler) Handle(
 	}
 
 	if err := h.userPolicy.CanAddModel(actor, model); err != nil {
+		if errors.Is(err, service.ErrCannotAddModel) {
+			return AddUserModelResult{}, common.ErrModelNotFound
+		}
+
 		return AddUserModelResult{}, err
 	}
 

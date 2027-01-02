@@ -8,6 +8,7 @@ import (
 )
 
 type GetUserAgent struct {
+	ActorID     string
 	UserID      string
 	UserAgentID string
 }
@@ -38,10 +39,13 @@ func (h *getUserAgentHandler) Handle(
 	ctx context.Context,
 	qry GetUserAgent,
 ) (GetUserAgentResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
 	userID := vo.NewUserID(qry.UserID)
 	userAgentID, _ := vo.NewUserAgentID(qry.UserAgentID)
 
-	userAgent, err := h.userAgentQuery.Find(ctx, userID, userAgentID)
+	userAgent, err := h.userAgentQuery.Find(ctx, userID, userAgentID, UserAgentScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return GetUserAgentResult{}, err
 	}

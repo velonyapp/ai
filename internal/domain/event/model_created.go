@@ -18,6 +18,7 @@ type ModelCreated struct {
 	baseURL     vo.BaseURL
 	baseModel   vo.BaseModel
 	apiKeySet   bool
+	visibility  vo.Visibility
 	createTime  time.Time
 	version     uint32
 }
@@ -31,6 +32,7 @@ func NewModelCreated(
 	baseURL vo.BaseURL,
 	baseModel vo.BaseModel,
 	apiKeySet bool,
+	visibility vo.Visibility,
 	createTime time.Time,
 	version uint32,
 ) ModelCreated {
@@ -44,6 +46,7 @@ func NewModelCreated(
 		baseURL:     baseURL,
 		baseModel:   baseModel,
 		apiKeySet:   apiKeySet,
+		visibility:  visibility,
 		createTime:  createTime,
 		version:     version,
 	}
@@ -75,6 +78,10 @@ func (e ModelCreated) BaseModel() vo.BaseModel {
 
 func (e ModelCreated) APIKeySet() bool {
 	return e.apiKeySet
+}
+
+func (e ModelCreated) Visibility() vo.Visibility {
+	return e.visibility
 }
 
 func (e ModelCreated) CreateTime() time.Time {

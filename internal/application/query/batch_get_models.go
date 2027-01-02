@@ -8,6 +8,7 @@ import (
 )
 
 type BatchGetModels struct {
+	ActorID  string
 	ModelIDs []string
 }
 
@@ -37,12 +38,16 @@ func (h *batchGetModelsHandler) Handle(
 	ctx context.Context,
 	qry BatchGetModels,
 ) (BatchGetModelsResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
+
 	modelIDs := make([]vo.ModelID, len(qry.ModelIDs))
 	for i, modelID := range qry.ModelIDs {
 		modelIDs[i], _ = vo.NewModelID(modelID)
 	}
 
-	models, err := h.modelQuery.BatchFind(ctx, modelIDs)
+	models, err := h.modelQuery.BatchFind(ctx, modelIDs, ModelScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return BatchGetModelsResult{}, err
 	}

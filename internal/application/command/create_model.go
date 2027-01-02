@@ -22,6 +22,7 @@ type CreateModel struct {
 	BaseURL     string
 	BaseModel   string
 	APIKey      *string
+	Visibility  string
 }
 
 type CreateModelResult struct {
@@ -101,6 +102,10 @@ func (h *createModelHandler) Handle(
 	if err != nil {
 		return CreateModelResult{}, common.ErrInvalidModelBaseModel
 	}
+	visibility, err := vo.NewVisibility(cmd.Visibility)
+	if err != nil {
+		return CreateModelResult{}, common.ErrInvalidModelVisibility
+	}
 
 	var encryptedAPIKey *vo.EncryptedAPIKey
 	if cmd.APIKey != nil {
@@ -124,6 +129,7 @@ func (h *createModelHandler) Handle(
 		baseURL,
 		baseModel,
 		encryptedAPIKey,
+		visibility,
 		now,
 	)
 
@@ -165,6 +171,7 @@ func (h *createModelHandler) Handle(
 			BaseURL:     model.BaseURL().String(),
 			BaseModel:   model.BaseModel().String(),
 			APIKeySet:   model.APIKeySet(),
+			Visibility:  model.Visibility().String(),
 			CreateTime:  model.CreateTime(),
 			UpdateTime:  model.UpdateTime(),
 		},

@@ -74,12 +74,18 @@ func NewAPI(
 }
 
 func (s *API) GetModel(ctx context.Context, req *v1.GetModelRequest) (*v1.Model, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	modelID, err := parseModelName(req.Name)
 	if err != nil {
 		return nil, err
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.GetModel{
+		ActorID: subject,
 		ModelID: modelID,
 	})
 	if err != nil {
@@ -90,6 +96,11 @@ func (s *API) GetModel(ctx context.Context, req *v1.GetModelRequest) (*v1.Model,
 }
 
 func (s *API) BatchGetModels(ctx context.Context, req *v1.BatchGetModelsRequest) (*v1.BatchGetModelsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(req.Names) > modelMaximumBatchSize {
 		return nil, ErrInvalidModelBatchSize
 	}
@@ -105,6 +116,7 @@ func (s *API) BatchGetModels(ctx context.Context, req *v1.BatchGetModelsRequest)
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.BatchGetModels{
+		ActorID:  subject,
 		ModelIDs: modelIDs,
 	})
 	if err != nil {
@@ -122,6 +134,11 @@ func (s *API) BatchGetModels(ctx context.Context, req *v1.BatchGetModelsRequest)
 }
 
 func (s *API) LookupModels(ctx context.Context, req *v1.LookupModelsRequest) (*v1.LookupModelsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(req.Names) > modelMaximumBatchSize {
 		return nil, ErrInvalidModelBatchSize
 	}
@@ -137,6 +154,7 @@ func (s *API) LookupModels(ctx context.Context, req *v1.LookupModelsRequest) (*v
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupModels{
+		ActorID:  subject,
 		ModelIDs: modelIDs,
 	})
 	if err != nil {
@@ -164,6 +182,11 @@ func (s *API) CreateModel(ctx context.Context, req *v1.CreateModelRequest) (*v1.
 		return nil, err
 	}
 
+	visibility := "PRIVATE"
+	if req.Model.Visibility != v1.Visibility_VISIBILITY_UNSPECIFIED {
+		visibility = parseVisibilityAPIV1(req.Model.Visibility)
+	}
+
 	result, err := command.Send(ctx, s.commandBus, command.CreateModel{
 		ActorID:     subject,
 		DisplayName: req.Model.DisplayName,
@@ -172,6 +195,7 @@ func (s *API) CreateModel(ctx context.Context, req *v1.CreateModelRequest) (*v1.
 		BaseURL:     req.Model.BaseUrl,
 		BaseModel:   req.Model.BaseModel,
 		APIKey:      req.Model.ApiKey,
+		Visibility:  visibility,
 	})
 	if err != nil {
 		return nil, err
@@ -199,6 +223,7 @@ func (s *API) UpdateModel(ctx context.Context, req *v1.UpdateModelRequest) (*v1.
 		baseModel    *string
 		updateAPIKey bool
 		apiKey       *string
+		visibility   *string
 	)
 	if req.UpdateMask == nil || len(req.UpdateMask.Paths) == 0 {
 		if req.Model.DisplayName != "" {
@@ -224,6 +249,10 @@ func (s *API) UpdateModel(ctx context.Context, req *v1.UpdateModelRequest) (*v1.
 		if req.Model.ApiKey != nil {
 			updateAPIKey = true
 			apiKey = req.Model.ApiKey
+		}
+		if req.Model.Visibility != v1.Visibility_VISIBILITY_UNSPECIFIED {
+			value := parseVisibilityAPIV1(req.Model.Visibility)
+			visibility = &value
 		}
 	} else {
 		for _, path := range req.UpdateMask.Paths {
@@ -251,6 +280,12 @@ func (s *API) UpdateModel(ctx context.Context, req *v1.UpdateModelRequest) (*v1.
 				updateAPIKey = true
 				apiKey = req.Model.ApiKey
 
+				visibilityValue := "PRIVATE"
+				if req.Model.Visibility != v1.Visibility_VISIBILITY_UNSPECIFIED {
+					visibilityValue = parseVisibilityAPIV1(req.Model.Visibility)
+				}
+				visibility = &visibilityValue
+
 			case "display_name":
 				value := req.Model.DisplayName
 				displayName = &value
@@ -275,6 +310,10 @@ func (s *API) UpdateModel(ctx context.Context, req *v1.UpdateModelRequest) (*v1.
 				updateAPIKey = true
 				apiKey = req.Model.ApiKey
 
+			case "visibility":
+				value := parseVisibilityAPIV1(req.Model.Visibility)
+				visibility = &value
+
 			default:
 				return nil, ErrInvalidUpdateMaskPath
 			}
@@ -291,6 +330,7 @@ func (s *API) UpdateModel(ctx context.Context, req *v1.UpdateModelRequest) (*v1.
 		BaseModel:    baseModel,
 		UpdateAPIKey: updateAPIKey,
 		APIKey:       apiKey,
+		Visibility:   visibility,
 	})
 	if err != nil {
 		return nil, err
@@ -429,32 +469,18 @@ func (s *API) CreateAgent(ctx context.Context, req *v1.CreateAgentRequest) (*v1.
 		return nil, err
 	}
 
-	var internalSystemPrompt string
-	if req.Agent.InternalSystemPrompt != nil {
-		internalSystemPrompt = *req.Agent.InternalSystemPrompt
-	}
-	internalSystemPromptVisibility := "PRIVATE"
-	if req.Agent.InternalSystemPromptVisibility != v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED {
-		internalSystemPromptVisibility = parseAgentPromptVisibilityAPIV1(req.Agent.InternalSystemPromptVisibility)
-	}
-
-	var externalSystemPrompt string
-	if req.Agent.ExternalSystemPrompt != nil {
-		externalSystemPrompt = *req.Agent.ExternalSystemPrompt
-	}
-	externalSystemPromptVisibility := "PRIVATE"
-	if req.Agent.ExternalSystemPromptVisibility != v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED {
-		externalSystemPromptVisibility = parseAgentPromptVisibilityAPIV1(req.Agent.ExternalSystemPromptVisibility)
+	visibility := "PRIVATE"
+	if req.Agent.Visibility != v1.Visibility_VISIBILITY_UNSPECIFIED {
+		visibility = parseVisibilityAPIV1(req.Agent.Visibility)
 	}
 
 	result, err := command.Send(ctx, s.commandBus, command.CreateAgent{
-		ActorID:                        subject,
-		Alias:                          req.Agent.Alias,
-		Description:                    req.Agent.Description,
-		InternalSystemPrompt:           internalSystemPrompt,
-		InternalSystemPromptVisibility: internalSystemPromptVisibility,
-		ExternalSystemPrompt:           externalSystemPrompt,
-		ExternalSystemPromptVisibility: externalSystemPromptVisibility,
+		ActorID:              subject,
+		Alias:                req.Agent.Alias,
+		Description:          req.Agent.Description,
+		InternalSystemPrompt: req.Agent.InternalSystemPrompt,
+		ExternalSystemPrompt: req.Agent.ExternalSystemPrompt,
+		Visibility:           visibility,
 	})
 	if err != nil {
 		return nil, err
@@ -475,12 +501,11 @@ func (s *API) UpdateAgent(ctx context.Context, req *v1.UpdateAgentRequest) (*v1.
 	}
 
 	var (
-		alias                          *string
-		description                    *string
-		internalSystemPrompt           *string
-		internalSystemPromptVisibility *string
-		externalSystemPrompt           *string
-		externalSystemPromptVisibility *string
+		alias                *string
+		description          *string
+		internalSystemPrompt *string
+		externalSystemPrompt *string
+		visibility           *string
 	)
 	if req.UpdateMask == nil || len(req.UpdateMask.Paths) == 0 {
 		if req.Agent.Alias != "" {
@@ -491,21 +516,17 @@ func (s *API) UpdateAgent(ctx context.Context, req *v1.UpdateAgentRequest) (*v1.
 			value := req.Agent.Description
 			description = &value
 		}
-		if req.Agent.InternalSystemPrompt != nil {
-			value := *req.Agent.InternalSystemPrompt
+		if req.Agent.InternalSystemPrompt != "" {
+			value := req.Agent.InternalSystemPrompt
 			internalSystemPrompt = &value
 		}
-		if req.Agent.InternalSystemPromptVisibility != v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED {
-			value := parseAgentPromptVisibilityAPIV1(req.Agent.InternalSystemPromptVisibility)
-			internalSystemPromptVisibility = &value
-		}
-		if req.Agent.ExternalSystemPrompt != nil {
-			value := *req.Agent.ExternalSystemPrompt
+		if req.Agent.ExternalSystemPrompt != "" {
+			value := req.Agent.ExternalSystemPrompt
 			externalSystemPrompt = &value
 		}
-		if req.Agent.ExternalSystemPromptVisibility != v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED {
-			value := parseAgentPromptVisibilityAPIV1(req.Agent.ExternalSystemPromptVisibility)
-			externalSystemPromptVisibility = &value
+		if req.Agent.Visibility != v1.Visibility_VISIBILITY_UNSPECIFIED {
+			value := parseVisibilityAPIV1(req.Agent.Visibility)
+			visibility = &value
 		}
 	} else {
 		for _, path := range req.UpdateMask.Paths {
@@ -521,29 +542,17 @@ func (s *API) UpdateAgent(ctx context.Context, req *v1.UpdateAgentRequest) (*v1.
 				descriptionValue := req.Agent.Description
 				description = &descriptionValue
 
-				var internalValue string
-				if req.Agent.InternalSystemPrompt != nil {
-					internalValue = *req.Agent.InternalSystemPrompt
-				}
+				internalValue := req.Agent.InternalSystemPrompt
 				internalSystemPrompt = &internalValue
 
-				internalVisibilityValue := "PRIVATE"
-				if req.Agent.InternalSystemPromptVisibility != v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED {
-					internalVisibilityValue = parseAgentPromptVisibilityAPIV1(req.Agent.InternalSystemPromptVisibility)
-				}
-				internalSystemPromptVisibility = &internalVisibilityValue
-
-				var externalValue string
-				if req.Agent.ExternalSystemPrompt != nil {
-					externalValue = *req.Agent.ExternalSystemPrompt
-				}
+				externalValue := req.Agent.ExternalSystemPrompt
 				externalSystemPrompt = &externalValue
 
-				externalVisibilityValue := "PRIVATE"
-				if req.Agent.ExternalSystemPromptVisibility != v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED {
-					externalVisibilityValue = parseAgentPromptVisibilityAPIV1(req.Agent.ExternalSystemPromptVisibility)
+				visibilityValue := "PRIVATE"
+				if req.Agent.Visibility != v1.Visibility_VISIBILITY_UNSPECIFIED {
+					visibilityValue = parseVisibilityAPIV1(req.Agent.Visibility)
 				}
-				externalSystemPromptVisibility = &externalVisibilityValue
+				visibility = &visibilityValue
 
 			case "alias":
 				value := req.Agent.Alias
@@ -554,26 +563,16 @@ func (s *API) UpdateAgent(ctx context.Context, req *v1.UpdateAgentRequest) (*v1.
 				description = &value
 
 			case "internal_system_prompt":
-				var value string
-				if req.Agent.InternalSystemPrompt != nil {
-					value = *req.Agent.InternalSystemPrompt
-				}
+				value := req.Agent.InternalSystemPrompt
 				internalSystemPrompt = &value
 
-			case "internal_system_prompt_visibility":
-				value := parseAgentPromptVisibilityAPIV1(req.Agent.InternalSystemPromptVisibility)
-				internalSystemPromptVisibility = &value
-
 			case "external_system_prompt":
-				var value string
-				if req.Agent.ExternalSystemPrompt != nil {
-					value = *req.Agent.ExternalSystemPrompt
-				}
+				value := req.Agent.ExternalSystemPrompt
 				externalSystemPrompt = &value
 
-			case "external_system_prompt_visibility":
-				value := parseAgentPromptVisibilityAPIV1(req.Agent.ExternalSystemPromptVisibility)
-				externalSystemPromptVisibility = &value
+			case "visibility":
+				value := parseVisibilityAPIV1(req.Agent.Visibility)
+				visibility = &value
 
 			default:
 				return nil, ErrInvalidUpdateMaskPath
@@ -582,14 +581,13 @@ func (s *API) UpdateAgent(ctx context.Context, req *v1.UpdateAgentRequest) (*v1.
 	}
 
 	result, err := command.Send(ctx, s.commandBus, command.UpdateAgent{
-		ActorID:                        subject,
-		AgentID:                        agentID,
-		Alias:                          alias,
-		Description:                    description,
-		InternalSystemPrompt:           internalSystemPrompt,
-		InternalSystemPromptVisibility: internalSystemPromptVisibility,
-		ExternalSystemPrompt:           externalSystemPrompt,
-		ExternalSystemPromptVisibility: externalSystemPromptVisibility,
+		ActorID:              subject,
+		AgentID:              agentID,
+		Alias:                alias,
+		Description:          description,
+		InternalSystemPrompt: internalSystemPrompt,
+		ExternalSystemPrompt: externalSystemPrompt,
+		Visibility:           visibility,
 	})
 	if err != nil {
 		return nil, err
@@ -620,16 +618,21 @@ func (s *API) DeleteAgent(ctx context.Context, req *v1.DeleteAgentRequest) (*emp
 }
 
 func (s *API) GetUserModel(ctx context.Context, req *v1.GetUserModelRequest) (*v1.UserModel, error) {
-	userID, userModelID, err := parseUserModelName(req.Name)
-	if err != nil {
-		return nil, err
-	}
-	userID, err = resolveUserID(ctx, userID)
+	subject, err := parseSubject(ctx)
 	if err != nil {
 		return nil, err
 	}
 
+	userID, userModelID, err := parseUserModelName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+	if isSelf(userID) {
+		userID = subject
+	}
+
 	result, err := query.Send(ctx, s.queryBus, query.GetUserModel{
+		ActorID:     subject,
 		UserID:      userID,
 		UserModelID: userModelID,
 	})
@@ -641,13 +644,17 @@ func (s *API) GetUserModel(ctx context.Context, req *v1.GetUserModelRequest) (*v
 }
 
 func (s *API) ListUserModels(ctx context.Context, req *v1.ListUserModelsRequest) (*v1.ListUserModelsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	userID, err := parseUserName(req.Parent)
 	if err != nil {
 		return nil, err
 	}
-	userID, err = resolveUserID(ctx, userID)
-	if err != nil {
-		return nil, err
+	if isSelf(userID) {
+		userID = subject
 	}
 
 	if req.PageSize < 0 {
@@ -659,6 +666,7 @@ func (s *API) ListUserModels(ctx context.Context, req *v1.ListUserModelsRequest)
 	req.PageSize = min(req.PageSize, userModelMaximumPageSize)
 
 	result, err := query.Send(ctx, s.queryBus, query.ListUserModels{
+		ActorID:   subject,
 		UserID:    userID,
 		PageSize:  req.PageSize,
 		PageToken: req.PageToken,
@@ -679,6 +687,11 @@ func (s *API) ListUserModels(ctx context.Context, req *v1.ListUserModelsRequest)
 }
 
 func (s *API) BatchGetUserModels(ctx context.Context, req *v1.BatchGetUserModelsRequest) (*v1.BatchGetUserModelsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(req.Names) > userModelMaximumBatchSize {
 		return nil, ErrInvalidUserModelBatchSize
 	}
@@ -687,9 +700,8 @@ func (s *API) BatchGetUserModels(ctx context.Context, req *v1.BatchGetUserModels
 	if err != nil {
 		return nil, err
 	}
-	userID, err = resolveUserID(ctx, userID)
-	if err != nil {
-		return nil, err
+	if isSelf(userID) {
+		userID = subject
 	}
 
 	userModelIDs := make([]string, len(req.Names))
@@ -698,9 +710,8 @@ func (s *API) BatchGetUserModels(ctx context.Context, req *v1.BatchGetUserModels
 		if err != nil {
 			return nil, err
 		}
-		nameUserID, err = resolveUserID(ctx, nameUserID)
-		if err != nil {
-			return nil, err
+		if isSelf(nameUserID) {
+			nameUserID = subject
 		}
 		if nameUserID != userID {
 			return nil, ErrInvalidUserModelResourceName
@@ -710,6 +721,7 @@ func (s *API) BatchGetUserModels(ctx context.Context, req *v1.BatchGetUserModels
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.BatchGetUserModels{
+		ActorID:      subject,
 		UserID:       userID,
 		UserModelIDs: userModelIDs,
 	})
@@ -728,6 +740,11 @@ func (s *API) BatchGetUserModels(ctx context.Context, req *v1.BatchGetUserModels
 }
 
 func (s *API) LookupUserModels(ctx context.Context, req *v1.LookupUserModelsRequest) (*v1.LookupUserModelsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(req.Models) > userModelMaximumBatchSize {
 		return nil, ErrInvalidUserModelBatchSize
 	}
@@ -736,9 +753,8 @@ func (s *API) LookupUserModels(ctx context.Context, req *v1.LookupUserModelsRequ
 	if err != nil {
 		return nil, err
 	}
-	userID, err = resolveUserID(ctx, userID)
-	if err != nil {
-		return nil, err
+	if isSelf(userID) {
+		userID = subject
 	}
 
 	modelIDs := make([]string, len(req.Models))
@@ -752,6 +768,7 @@ func (s *API) LookupUserModels(ctx context.Context, req *v1.LookupUserModelsRequ
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupUserModels{
+		ActorID:  subject,
 		UserID:   userID,
 		ModelIDs: modelIDs,
 	})
@@ -835,16 +852,21 @@ func (s *API) DeleteUserModel(ctx context.Context, req *v1.DeleteUserModelReques
 }
 
 func (s *API) GetUserAgent(ctx context.Context, req *v1.GetUserAgentRequest) (*v1.UserAgent, error) {
-	userID, userAgentID, err := parseUserAgentName(req.Name)
-	if err != nil {
-		return nil, err
-	}
-	userID, err = resolveUserID(ctx, userID)
+	subject, err := parseSubject(ctx)
 	if err != nil {
 		return nil, err
 	}
 
+	userID, userAgentID, err := parseUserAgentName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+	if isSelf(userID) {
+		userID = subject
+	}
+
 	result, err := query.Send(ctx, s.queryBus, query.GetUserAgent{
+		ActorID:     subject,
 		UserID:      userID,
 		UserAgentID: userAgentID,
 	})
@@ -856,13 +878,17 @@ func (s *API) GetUserAgent(ctx context.Context, req *v1.GetUserAgentRequest) (*v
 }
 
 func (s *API) ListUserAgents(ctx context.Context, req *v1.ListUserAgentsRequest) (*v1.ListUserAgentsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	userID, err := parseUserName(req.Parent)
 	if err != nil {
 		return nil, err
 	}
-	userID, err = resolveUserID(ctx, userID)
-	if err != nil {
-		return nil, err
+	if isSelf(userID) {
+		userID = subject
 	}
 
 	if req.PageSize < 0 {
@@ -874,6 +900,7 @@ func (s *API) ListUserAgents(ctx context.Context, req *v1.ListUserAgentsRequest)
 	req.PageSize = min(req.PageSize, userAgentMaximumPageSize)
 
 	result, err := query.Send(ctx, s.queryBus, query.ListUserAgents{
+		ActorID:   subject,
 		UserID:    userID,
 		PageSize:  req.PageSize,
 		PageToken: req.PageToken,
@@ -894,6 +921,11 @@ func (s *API) ListUserAgents(ctx context.Context, req *v1.ListUserAgentsRequest)
 }
 
 func (s *API) BatchGetUserAgents(ctx context.Context, req *v1.BatchGetUserAgentsRequest) (*v1.BatchGetUserAgentsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(req.Names) > userAgentMaximumBatchSize {
 		return nil, ErrInvalidUserAgentBatchSize
 	}
@@ -902,9 +934,8 @@ func (s *API) BatchGetUserAgents(ctx context.Context, req *v1.BatchGetUserAgents
 	if err != nil {
 		return nil, err
 	}
-	userID, err = resolveUserID(ctx, userID)
-	if err != nil {
-		return nil, err
+	if isSelf(userID) {
+		userID = subject
 	}
 
 	userAgentIDs := make([]string, len(req.Names))
@@ -913,9 +944,8 @@ func (s *API) BatchGetUserAgents(ctx context.Context, req *v1.BatchGetUserAgents
 		if err != nil {
 			return nil, err
 		}
-		nameUserID, err = resolveUserID(ctx, nameUserID)
-		if err != nil {
-			return nil, err
+		if isSelf(nameUserID) {
+			nameUserID = subject
 		}
 		if nameUserID != userID {
 			return nil, ErrInvalidUserAgentResourceName
@@ -925,6 +955,7 @@ func (s *API) BatchGetUserAgents(ctx context.Context, req *v1.BatchGetUserAgents
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.BatchGetUserAgents{
+		ActorID:      subject,
 		UserID:       userID,
 		UserAgentIDs: userAgentIDs,
 	})
@@ -943,6 +974,11 @@ func (s *API) BatchGetUserAgents(ctx context.Context, req *v1.BatchGetUserAgents
 }
 
 func (s *API) LookupUserAgents(ctx context.Context, req *v1.LookupUserAgentsRequest) (*v1.LookupUserAgentsResponse, error) {
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(req.Agents) > userAgentMaximumBatchSize {
 		return nil, ErrInvalidUserAgentBatchSize
 	}
@@ -951,9 +987,8 @@ func (s *API) LookupUserAgents(ctx context.Context, req *v1.LookupUserAgentsRequ
 	if err != nil {
 		return nil, err
 	}
-	userID, err = resolveUserID(ctx, userID)
-	if err != nil {
-		return nil, err
+	if isSelf(userID) {
+		userID = subject
 	}
 
 	agentIDs := make([]string, len(req.Agents))
@@ -967,6 +1002,7 @@ func (s *API) LookupUserAgents(ctx context.Context, req *v1.LookupUserAgentsRequ
 	}
 
 	result, err := query.Send(ctx, s.queryBus, query.LookupUserAgents{
+		ActorID:  subject,
 		UserID:   userID,
 		AgentIDs: agentIDs,
 	})
@@ -1059,6 +1095,7 @@ func formatModelAPIV1(model common.ModelResult) *v1.Model {
 		BaseUrl:     model.BaseURL,
 		BaseModel:   model.BaseModel,
 		ApiKeySet:   model.APIKeySet,
+		Visibility:  formatVisibilityAPIV1(model.Visibility),
 		CreateTime:  timestamppb.New(model.CreateTime),
 		UpdateTime:  timestamppb.New(model.UpdateTime),
 	}
@@ -1066,16 +1103,15 @@ func formatModelAPIV1(model common.ModelResult) *v1.Model {
 
 func formatAgentAPIV1(agent common.AgentResult) *v1.Agent {
 	return &v1.Agent{
-		Name:                           formatAgentName(agent.ID),
-		User:                           formatUserName(agent.UserID),
-		Alias:                          agent.Alias,
-		Description:                    agent.Description,
-		InternalSystemPrompt:           agent.InternalSystemPrompt,
-		InternalSystemPromptVisibility: formatAgentPromptVisibilityAPIV1(agent.InternalSystemPromptVisibility),
-		ExternalSystemPrompt:           agent.ExternalSystemPrompt,
-		ExternalSystemPromptVisibility: formatAgentPromptVisibilityAPIV1(agent.ExternalSystemPromptVisibility),
-		CreateTime:                     timestamppb.New(agent.CreateTime),
-		UpdateTime:                     timestamppb.New(agent.UpdateTime),
+		Name:                 formatAgentName(agent.ID),
+		User:                 formatUserName(agent.UserID),
+		Alias:                agent.Alias,
+		Description:          agent.Description,
+		InternalSystemPrompt: agent.InternalSystemPrompt,
+		ExternalSystemPrompt: agent.ExternalSystemPrompt,
+		Visibility:           formatVisibilityAPIV1(agent.Visibility),
+		CreateTime:           timestamppb.New(agent.CreateTime),
+		UpdateTime:           timestamppb.New(agent.UpdateTime),
 	}
 }
 
@@ -1127,22 +1163,22 @@ func parseModelProviderAPIV1(provider v1.Model_Provider) string {
 	}
 }
 
-func formatAgentPromptVisibilityAPIV1(visibility string) v1.Agent_PromptVisibility {
+func formatVisibilityAPIV1(visibility string) v1.Visibility {
 	switch visibility {
 	case "PRIVATE":
-		return v1.Agent_PRIVATE
+		return v1.Visibility_PRIVATE
 	case "PUBLIC":
-		return v1.Agent_PUBLIC
+		return v1.Visibility_PUBLIC
 	default:
-		return v1.Agent_PROMPT_VISIBILITY_UNSPECIFIED
+		return v1.Visibility_VISIBILITY_UNSPECIFIED
 	}
 }
 
-func parseAgentPromptVisibilityAPIV1(visibility v1.Agent_PromptVisibility) string {
+func parseVisibilityAPIV1(visibility v1.Visibility) string {
 	switch visibility {
-	case v1.Agent_PRIVATE:
+	case v1.Visibility_PRIVATE:
 		return "PRIVATE"
-	case v1.Agent_PUBLIC:
+	case v1.Visibility_PUBLIC:
 		return "PUBLIC"
 	default:
 		return ""
@@ -1230,12 +1266,4 @@ func formatUserAgentName(userID string, userAgentID string) string {
 
 func isSelf(userID string) bool {
 	return userID == "me"
-}
-
-func resolveUserID(ctx context.Context, userID string) (string, error) {
-	if !isSelf(userID) {
-		return userID, nil
-	}
-
-	return parseSubject(ctx)
 }

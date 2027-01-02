@@ -11,6 +11,7 @@ CREATE TABLE models (
     base_url     TEXT NOT NULL,
     base_model   TEXT NOT NULL,
     api_key      VARBINARY(1024),
+    visibility   TINYINT UNSIGNED NOT NULL,
     create_time  TIMESTAMP(6) NOT NULL,
     update_time  TIMESTAMP(6) NOT NULL,
     version      INT NOT NULL,
@@ -24,17 +25,16 @@ CREATE TABLE models (
 ) ENGINE = InnoDB;
 
 CREATE TABLE agents (
-    id                                CHAR(36) PRIMARY KEY,
-    user_id                           CHAR(36) NOT NULL,
-    alias                             TEXT NOT NULL,
-    description                       TEXT NOT NULL,
-    internal_system_prompt            MEDIUMTEXT NOT NULL,
-    internal_system_prompt_visibility TINYINT UNSIGNED NOT NULL,
-    external_system_prompt            MEDIUMTEXT NOT NULL,
-    external_system_prompt_visibility TINYINT UNSIGNED NOT NULL,
-    create_time                       TIMESTAMP(6) NOT NULL,
-    update_time                       TIMESTAMP(6) NOT NULL,
-    version                           INT NOT NULL,
+    id                     CHAR(36) PRIMARY KEY,
+    user_id                CHAR(36) NOT NULL,
+    alias                  TEXT NOT NULL,
+    description            TEXT NOT NULL,
+    internal_system_prompt MEDIUMTEXT NOT NULL,
+    external_system_prompt MEDIUMTEXT NOT NULL,
+    visibility             TINYINT UNSIGNED NOT NULL,
+    create_time            TIMESTAMP(6) NOT NULL,
+    update_time            TIMESTAMP(6) NOT NULL,
+    version                INT NOT NULL,
 
     INDEX idx_agents_user_id_create_time (user_id, create_time),
 

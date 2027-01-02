@@ -21,6 +21,7 @@ type Model struct {
 	baseURL     vo.BaseURL
 	baseModel   vo.BaseModel
 	apiKey      *vo.EncryptedAPIKey
+	visibility  vo.Visibility
 	createTime  time.Time
 	updateTime  time.Time
 	deleteTime  *time.Time
@@ -40,6 +41,7 @@ func NewModel(
 	baseURL vo.BaseURL,
 	baseModel vo.BaseModel,
 	apiKey *vo.EncryptedAPIKey,
+	visibility vo.Visibility,
 	now time.Time,
 ) *Model {
 	m := &Model{
@@ -50,6 +52,7 @@ func NewModel(
 		provider:    provider,
 		baseURL:     baseURL,
 		baseModel:   baseModel,
+		visibility:  visibility,
 		createTime:  now,
 		updateTime:  now,
 
@@ -72,6 +75,7 @@ func NewModel(
 			m.baseURL,
 			m.baseModel,
 			m.APIKeySet(),
+			m.visibility,
 			m.createTime,
 			m.version,
 		),
@@ -89,6 +93,7 @@ func ReconstituteModel(
 	baseURL vo.BaseURL,
 	baseModel vo.BaseModel,
 	apiKey *vo.EncryptedAPIKey,
+	visibility vo.Visibility,
 	createTime time.Time,
 	updateTime time.Time,
 	deleteTime *time.Time,
@@ -102,6 +107,7 @@ func ReconstituteModel(
 		provider:    provider,
 		baseURL:     baseURL,
 		baseModel:   baseModel,
+		visibility:  visibility,
 		createTime:  createTime,
 		updateTime:  updateTime,
 		version:     version,
@@ -157,6 +163,10 @@ func (m *Model) APIKey() *vo.EncryptedAPIKey {
 
 func (m *Model) APIKeySet() bool {
 	return m.apiKey != nil
+}
+
+func (m *Model) Visibility() vo.Visibility {
+	return m.visibility
 }
 
 func (m *Model) CreateTime() time.Time {
@@ -296,6 +306,24 @@ func (m *Model) ChangeAPIKey(newAPIKey *vo.EncryptedAPIKey, now time.Time) error
 	return nil
 }
 
+func (m *Model) ChangeVisibility(newVisibility vo.Visibility, now time.Time) error {
+	if m.IsDeleted() {
+		return ErrModelDeleted
+	}
+	if newVisibility.Equal(m.visibility) {
+		return nil
+	}
+
+	m.visibility = newVisibility
+	m.updateTime = now
+
+	m.markDirty()
+
+	m.recordUpdatedEvent()
+
+	return nil
+}
+
 func (m *Model) Delete(now time.Time) error {
 	if m.IsDeleted() {
 		return nil
@@ -325,6 +353,7 @@ func (m *Model) recordUpdatedEvent() {
 		m.baseURL,
 		m.baseModel,
 		m.APIKeySet(),
+		m.visibility,
 		m.updateTime,
 		m.version,
 	)

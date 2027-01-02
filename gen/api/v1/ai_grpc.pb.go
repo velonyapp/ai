@@ -57,7 +57,7 @@ type AIServiceClient interface {
 	// Retrieves multiple models by their resource names.
 	BatchGetModels(ctx context.Context, in *BatchGetModelsRequest, opts ...grpc.CallOption) (*BatchGetModelsResponse, error)
 	// Looks up multiple models by their resource names.
-	// Returns only models that exist, omitting those that are not found.
+	// Returns only models that exist and are accessible to the current user.
 	LookupModels(ctx context.Context, in *LookupModelsRequest, opts ...grpc.CallOption) (*LookupModelsResponse, error)
 	// Creates a model.
 	CreateModel(ctx context.Context, in *CreateModelRequest, opts ...grpc.CallOption) (*Model, error)
@@ -70,7 +70,7 @@ type AIServiceClient interface {
 	// Retrieves multiple agents by their resource names.
 	BatchGetAgents(ctx context.Context, in *BatchGetAgentsRequest, opts ...grpc.CallOption) (*BatchGetAgentsResponse, error)
 	// Looks up multiple agents by their resource names.
-	// Returns only agents that exist, omitting those that are not found.
+	// Returns only agents that exist and are accessible to the current user.
 	LookupAgents(ctx context.Context, in *LookupAgentsRequest, opts ...grpc.CallOption) (*LookupAgentsResponse, error)
 	// Creates an agent.
 	CreateAgent(ctx context.Context, in *CreateAgentRequest, opts ...grpc.CallOption) (*Agent, error)
@@ -88,7 +88,7 @@ type AIServiceClient interface {
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserModels(ctx context.Context, in *BatchGetUserModelsRequest, opts ...grpc.CallOption) (*BatchGetUserModelsResponse, error)
 	// Looks up multiple user models by their model resource names.
-	// Returns only user models that exist, omitting those that are not found.
+	// Returns only user models that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserModels(ctx context.Context, in *LookupUserModelsRequest, opts ...grpc.CallOption) (*LookupUserModelsResponse, error)
 	// Adds a model to a user's list.
@@ -107,7 +107,7 @@ type AIServiceClient interface {
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserAgents(ctx context.Context, in *BatchGetUserAgentsRequest, opts ...grpc.CallOption) (*BatchGetUserAgentsResponse, error)
 	// Looks up multiple user agents by their agent resource names.
-	// Returns only user agents that exist, omitting those that are not found.
+	// Returns only user agents that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserAgents(ctx context.Context, in *LookupUserAgentsRequest, opts ...grpc.CallOption) (*LookupUserAgentsResponse, error)
 	// Adds an agent to a user's list.
@@ -377,7 +377,7 @@ type AIServiceServer interface {
 	// Retrieves multiple models by their resource names.
 	BatchGetModels(context.Context, *BatchGetModelsRequest) (*BatchGetModelsResponse, error)
 	// Looks up multiple models by their resource names.
-	// Returns only models that exist, omitting those that are not found.
+	// Returns only models that exist and are accessible to the current user.
 	LookupModels(context.Context, *LookupModelsRequest) (*LookupModelsResponse, error)
 	// Creates a model.
 	CreateModel(context.Context, *CreateModelRequest) (*Model, error)
@@ -390,7 +390,7 @@ type AIServiceServer interface {
 	// Retrieves multiple agents by their resource names.
 	BatchGetAgents(context.Context, *BatchGetAgentsRequest) (*BatchGetAgentsResponse, error)
 	// Looks up multiple agents by their resource names.
-	// Returns only agents that exist, omitting those that are not found.
+	// Returns only agents that exist and are accessible to the current user.
 	LookupAgents(context.Context, *LookupAgentsRequest) (*LookupAgentsResponse, error)
 	// Creates an agent.
 	CreateAgent(context.Context, *CreateAgentRequest) (*Agent, error)
@@ -408,7 +408,7 @@ type AIServiceServer interface {
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserModels(context.Context, *BatchGetUserModelsRequest) (*BatchGetUserModelsResponse, error)
 	// Looks up multiple user models by their model resource names.
-	// Returns only user models that exist, omitting those that are not found.
+	// Returns only user models that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserModels(context.Context, *LookupUserModelsRequest) (*LookupUserModelsResponse, error)
 	// Adds a model to a user's list.
@@ -427,7 +427,7 @@ type AIServiceServer interface {
 	// Use `me` as the user ID for the authenticated user.
 	BatchGetUserAgents(context.Context, *BatchGetUserAgentsRequest) (*BatchGetUserAgentsResponse, error)
 	// Looks up multiple user agents by their agent resource names.
-	// Returns only user agents that exist, omitting those that are not found.
+	// Returns only user agents that exist and are accessible to the current user.
 	// Use `me` as the user ID for the authenticated user.
 	LookupUserAgents(context.Context, *LookupUserAgentsRequest) (*LookupUserAgentsResponse, error)
 	// Adds an agent to a user's list.

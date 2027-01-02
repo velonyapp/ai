@@ -8,6 +8,7 @@ import (
 )
 
 type GetModel struct {
+	ActorID string
 	ModelID string
 }
 
@@ -37,9 +38,12 @@ func (h *getModelHandler) Handle(
 	ctx context.Context,
 	qry GetModel,
 ) (GetModelResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
 	modelID, _ := vo.NewModelID(qry.ModelID)
 
-	model, err := h.modelQuery.Find(ctx, modelID)
+	model, err := h.modelQuery.Find(ctx, modelID, ModelScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return GetModelResult{}, err
 	}

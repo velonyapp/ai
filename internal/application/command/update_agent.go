@@ -15,13 +15,12 @@ import (
 type UpdateAgent struct {
 	ActorID string
 
-	AgentID                        string
-	Alias                          *string
-	Description                    *string
-	InternalSystemPrompt           *string
-	InternalSystemPromptVisibility *string
-	ExternalSystemPrompt           *string
-	ExternalSystemPromptVisibility *string
+	AgentID              string
+	Alias                *string
+	Description          *string
+	InternalSystemPrompt *string
+	ExternalSystemPrompt *string
+	Visibility           *string
 }
 
 type UpdateAgentResult struct {
@@ -81,6 +80,14 @@ func (h *updateAgentHandler) Handle(
 		return UpdateAgentResult{}, common.ErrAgentNotFound
 	}
 
+	if err := h.userPolicy.CanViewAgent(actor, agent); err != nil {
+		if errors.Is(err, service.ErrCannotViewAgent) {
+			return UpdateAgentResult{}, common.ErrAgentNotFound
+		}
+
+		return UpdateAgentResult{}, err
+	}
+
 	if err := h.userPolicy.CanUpdateAgent(actor, agent); err != nil {
 		if errors.Is(err, service.ErrCannotUpdateAgent) {
 			return UpdateAgentResult{}, common.ErrForbidden
@@ -119,16 +126,6 @@ func (h *updateAgentHandler) Handle(
 			return UpdateAgentResult{}, err
 		}
 	}
-	if cmd.InternalSystemPromptVisibility != nil {
-		internalSystemPromptVisibility, err := vo.NewPromptVisibility(*cmd.InternalSystemPromptVisibility)
-		if err != nil {
-			return UpdateAgentResult{}, common.ErrInvalidAgentPromptVisibility
-		}
-
-		if err := agent.ChangeInternalSystemPromptVisibility(internalSystemPromptVisibility, now); err != nil {
-			return UpdateAgentResult{}, err
-		}
-	}
 	if cmd.ExternalSystemPrompt != nil {
 		externalSystemPrompt, err := vo.NewSystemPrompt(*cmd.ExternalSystemPrompt)
 		if err != nil {
@@ -139,13 +136,13 @@ func (h *updateAgentHandler) Handle(
 			return UpdateAgentResult{}, err
 		}
 	}
-	if cmd.ExternalSystemPromptVisibility != nil {
-		externalSystemPromptVisibility, err := vo.NewPromptVisibility(*cmd.ExternalSystemPromptVisibility)
+	if cmd.Visibility != nil {
+		visibility, err := vo.NewVisibility(*cmd.Visibility)
 		if err != nil {
-			return UpdateAgentResult{}, common.ErrInvalidAgentPromptVisibility
+			return UpdateAgentResult{}, common.ErrInvalidAgentVisibility
 		}
 
-		if err := agent.ChangeExternalSystemPromptVisibility(externalSystemPromptVisibility, now); err != nil {
+		if err := agent.ChangeVisibility(visibility, now); err != nil {
 			return UpdateAgentResult{}, err
 		}
 	}
@@ -164,21 +161,17 @@ func (h *updateAgentHandler) Handle(
 		return UpdateAgentResult{}, err
 	}
 
-	internalPromptValue := agent.InternalSystemPrompt().String()
-	externalPromptValue := agent.ExternalSystemPrompt().String()
-
 	return UpdateAgentResult{
 		Agent: common.AgentResult{
-			ID:                             agent.ID().String(),
-			UserID:                         agent.UserID().String(),
-			Alias:                          agent.Alias().String(),
-			Description:                    agent.Description().String(),
-			InternalSystemPrompt:           &internalPromptValue,
-			InternalSystemPromptVisibility: agent.InternalSystemPromptVisibility().String(),
-			ExternalSystemPrompt:           &externalPromptValue,
-			ExternalSystemPromptVisibility: agent.ExternalSystemPromptVisibility().String(),
-			CreateTime:                     agent.CreateTime(),
-			UpdateTime:                     agent.UpdateTime(),
+			ID:                   agent.ID().String(),
+			UserID:               agent.UserID().String(),
+			Alias:                agent.Alias().String(),
+			Description:          agent.Description().String(),
+			InternalSystemPrompt: agent.InternalSystemPrompt().String(),
+			ExternalSystemPrompt: agent.ExternalSystemPrompt().String(),
+			Visibility:           agent.Visibility().String(),
+			CreateTime:           agent.CreateTime(),
+			UpdateTime:           agent.UpdateTime(),
 		},
 	}, nil
 }

@@ -11,6 +11,7 @@ type AgentUpdated struct {
 	description          string
 	internalSystemPrompt string
 	externalSystemPrompt string
+	visibility           string
 	version              uint32
 }
 
@@ -21,6 +22,7 @@ func NewAgentUpdated(
 	description string,
 	internalSystemPrompt string,
 	externalSystemPrompt string,
+	visibility string,
 	version uint32,
 ) AgentUpdated {
 	return AgentUpdated{
@@ -30,6 +32,7 @@ func NewAgentUpdated(
 		description:          description,
 		internalSystemPrompt: internalSystemPrompt,
 		externalSystemPrompt: externalSystemPrompt,
+		visibility:           visibility,
 		version:              version,
 	}
 }
@@ -56,6 +59,10 @@ func (e AgentUpdated) InternalSystemPrompt() string {
 
 func (e AgentUpdated) ExternalSystemPrompt() string {
 	return e.externalSystemPrompt
+}
+
+func (e AgentUpdated) Visibility() string {
+	return e.visibility
 }
 
 func (e AgentUpdated) Version() uint32 {

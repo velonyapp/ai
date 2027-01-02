@@ -38,9 +38,12 @@ func (h *getAgentHandler) Handle(
 	ctx context.Context,
 	qry GetAgent,
 ) (GetAgentResult, error) {
+	actorID := vo.NewUserID(qry.ActorID)
 	agentID, _ := vo.NewAgentID(qry.AgentID)
 
-	agent, err := h.agentQuery.Find(ctx, agentID)
+	agent, err := h.agentQuery.Find(ctx, agentID, AgentScope{
+		UserID: actorID,
+	})
 	if err != nil {
 		return GetAgentResult{}, err
 	}
@@ -49,6 +52,6 @@ func (h *getAgentHandler) Handle(
 	}
 
 	return GetAgentResult{
-		Agent: redactAgent(*agent, qry.ActorID),
+		Agent: *agent,
 	}, nil
 }

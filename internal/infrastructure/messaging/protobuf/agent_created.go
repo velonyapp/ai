@@ -15,6 +15,7 @@ func agentCreatedPayload(event integrationevent.AgentCreated) *v1.AgentCreatedPa
 		Description:          event.Description(),
 		InternalSystemPrompt: event.InternalSystemPrompt(),
 		ExternalSystemPrompt: event.ExternalSystemPrompt(),
+		Visibility:           event.Visibility(),
 		CreateTime:           timestamppb.New(event.OccurTime()),
 		Version:              event.Version(),
 	}

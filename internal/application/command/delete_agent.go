@@ -71,7 +71,15 @@ func (h *deleteAgentHandler) Handle(
 		return DeleteAgentResult{}, err
 	}
 	if agent == nil {
-		return DeleteAgentResult{}, nil
+		return DeleteAgentResult{}, common.ErrAgentNotFound
+	}
+
+	if err := h.userPolicy.CanViewAgent(actor, agent); err != nil {
+		if errors.Is(err, service.ErrCannotViewAgent) {
+			return DeleteAgentResult{}, common.ErrAgentNotFound
+		}
+
+		return DeleteAgentResult{}, err
 	}
 
 	if err := h.userPolicy.CanDeleteAgent(actor, agent); err != nil {

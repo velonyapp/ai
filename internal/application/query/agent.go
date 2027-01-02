@@ -7,22 +7,11 @@ import (
 	"github.com/velonyapp/ai/internal/domain/vo"
 )
 
-type Agent interface {
-	Find(ctx context.Context, agentID vo.AgentID) (*common.AgentResult, error)
-	BatchFind(ctx context.Context, agentIDs []vo.AgentID) (map[vo.AgentID]common.AgentResult, error)
+type AgentScope struct {
+	UserID vo.UserID
 }
 
-func redactAgent(agent common.AgentResult, actorID string) common.AgentResult {
-	if agent.UserID == actorID {
-		return agent
-	}
-
-	if agent.InternalSystemPromptVisibility != vo.PromptVisibilityPublic.String() {
-		agent.InternalSystemPrompt = nil
-	}
-	if agent.ExternalSystemPromptVisibility != vo.PromptVisibilityPublic.String() {
-		agent.ExternalSystemPrompt = nil
-	}
-
-	return agent
+type Agent interface {
+	Find(ctx context.Context, agentID vo.AgentID, scope AgentScope) (*common.AgentResult, error)
+	BatchFind(ctx context.Context, agentIDs []vo.AgentID, scope AgentScope) (map[vo.AgentID]common.AgentResult, error)
 }
